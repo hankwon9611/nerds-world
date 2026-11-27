@@ -1,0 +1,176 @@
+/* ================= GAME PAGE ================= */
+.game-page {
+  min-height: 100vh;
+  background: radial-gradient(circle at center, #151515, #050505);
+  overflow: hidden;
+  color: white;
+  position: relative;
+}
+
+/* ================= SCORE ================= */
+.score {
+  position: fixed;
+  top: 24px;
+  right: 32px;
+  font-size: 14px;
+  opacity: 0.7;
+  z-index: 1000;
+}
+
+/* ================= TIMER ================= */
+.timer {
+  position: fixed;
+  top: 28px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1200;
+
+  font-size: 48px;
+  font-weight: 600;
+  opacity: 0.95;
+
+  animation: timerPulse 1s ease-in-out infinite;
+}
+
+@keyframes timerPulse {
+  0% {
+    transform: translateX(-50%) scale(1);
+  }
+  50% {
+    transform: translateX(-50%) scale(1.06);
+  }
+  100% {
+    transform: translateX(-50%) scale(1);
+  }
+}
+
+/* ================= PORTAL ================= */
+.hole {
+  position: absolute;
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #000 30%, #111 70%);
+  box-shadow: 0 0 30px rgba(0, 0, 0, 0.9);
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+  animation: portalIn 0.18s ease-out;
+}
+
+@keyframes portalIn {
+  from {
+    transform: translate(-50%, -50%) scale(0.4);
+    opacity: 0;
+  }
+  to {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 1;
+  }
+}
+
+/* ================= CHARACTER ================= */
+.character {
+  width: 96px;
+  height: 96px;
+  object-fit: contain;
+  position: absolute;
+  bottom: -8px;
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+/* ================= HIT EFFECT ================= */
+.hit-effect {
+  position: absolute;
+  width: 56px;
+  height: 56px;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  animation: feedbackFade 0.3s ease-out forwards;
+}
+
+.hit-effect.good {
+  border: 3px solid #3cff3c;
+  border-radius: 50%;
+}
+
+.hit-effect.bad::before,
+.hit-effect.bad::after {
+  content: "";
+  position: absolute;
+  width: 56px;
+  height: 4px;
+  background: #ff3c3c;
+  top: 50%;
+  left: 0;
+}
+
+.hit-effect.bad::before {
+  transform: rotate(45deg);
+}
+.hit-effect.bad::after {
+  transform: rotate(-45deg);
+}
+
+@keyframes feedbackFade {
+  from {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(0.6);
+  }
+  to {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1.2);
+  }
+}
+
+/* ================= GAME OVER ================= */
+.game-over {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(2px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2000;
+}
+
+.game-over-inner {
+  text-align: center;
+}
+
+.game-over-inner p {
+  font-size: 14px;
+  opacity: 0.6;
+  margin-bottom: 12px;
+  letter-spacing: 0.14em;
+}
+
+.game-over-inner strong {
+  font-size: 96px;
+  font-weight: 700;
+  display: block;
+  margin-bottom: 24px;
+}
+
+/* ================= ACTIONS ================= */
+.game-over-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+}
+
+.game-over-actions button {
+  background: none;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  color: white;
+  padding: 10px 18px;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.game-over-actions button:hover {
+  background: rgba(255, 255, 255, 0.1);
+}

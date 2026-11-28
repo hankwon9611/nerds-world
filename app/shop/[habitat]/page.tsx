@@ -190,7 +190,7 @@ export default function HabitatShopPage() {
   const returnTimersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
 
   // Keep the arrival veil visible through route hydration (including dev StrictMode).
-  const arrivalUnmountCleanupRef = useRef<number | null>(null);
+  const arrivalUnmountCleanupRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => {
     if (arrivalUnmountCleanupRef.current) {
       clearTimeout(arrivalUnmountCleanupRef.current);
@@ -220,7 +220,7 @@ export default function HabitatShopPage() {
 
   // ZIZI / WOOM: keep the final destination image covering route hydration.
   // Like HOOM, this uses a tiny cleanup delay to survive dev StrictMode.
-  const elementalUnmountCleanupRef = useRef<number | null>(null);
+  const elementalUnmountCleanupRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => {
     if (elementalUnmountCleanupRef.current) {
       clearTimeout(elementalUnmountCleanupRef.current);
@@ -376,6 +376,21 @@ export default function HabitatShopPage() {
       style={{ backgroundColor: habitat.color }}
     >
       <div className="shop-layout">
+        {/*
+          ATMOSPHERIC PANEL BACKDROP ONLY
+          The original habitat image in the centre is rendered separately,
+          at its original centre-column scale (as in V20). The full-bleed
+          copy is heavily blurred and only serves as diffused ambient colour
+          behind translucent side panels. It must NEVER define the hero crop.
+        */}
+        <div className="habitat-bleed" aria-hidden="true">
+          <img
+            src={habitat.scene}
+            alt=""
+            style={{ objectPosition: habitat.scenePosition }}
+          />
+        </div>
+
         {/* LEFT — PRODUCT PHOTOS */}
         <aside className="side-panel photos-panel">
           <div className="panel-inner">
@@ -432,6 +447,11 @@ export default function HabitatShopPage() {
           className="scene-panel"
           aria-label={`${habitat.name} habitat`}
         >
+          {/*
+            MAIN HERO — the original centre-column crop, restored from V20.
+            Never replace it with the full-viewport cover image: that crops
+            the lower portion of the HOOM architecture and character.
+          */}
           <img
             className="habitat-scene"
             src={habitat.scene}
@@ -943,6 +963,18 @@ export default function HabitatShopPage() {
         </div>
       )}
 
+      {/* The 8px white page border comes from the browser's body margin. */}
+      <style jsx global>{`
+        html,
+        body {
+          margin: 0 !important;
+          padding: 0 !important;
+        }
+        body {
+          overflow-x: hidden;
+        }
+      `}</style>
+
       <style jsx>{`
         * {
           box-sizing: border-box;
@@ -950,11 +982,17 @@ export default function HabitatShopPage() {
 
         .habitat-shop {
           min-height: 100dvh;
+          margin: 0;
+          padding: 0;
+          width: 100%;
           color: #fff;
           font-family: Arial, sans-serif;
         }
 
         .shop-layout {
+          position: relative;
+          isolation: isolate;
+          overflow: clip;
           display: grid;
           grid-template-columns:
             minmax(190px, 21%)
@@ -963,25 +1001,73 @@ export default function HabitatShopPage() {
           min-height: 100dvh;
         }
 
+        /* This spans the entire 3-column layout — behind the glass panels. */
+        .habitat-bleed {
+          position: absolute;
+          inset: 0;
+          z-index: 0;
+          overflow: hidden;
+          pointer-events: none;
+        }
+
+        .habitat-bleed img {
+          display: block;
+          position: absolute;
+          inset: 0;
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+          /* This is NOT the hero artwork: diffuse it into ambient colour. */
+          filter: blur(30px) saturate(0.85) brightness(0.92);
+          transform: scale(1.08);
+          transform-origin: center;
+        }
+
+        .habitat-bleed::after {
+          content: "";
+          position: absolute;
+          inset: 0;
+          background: rgba(43, 37, 91, 0.12);
+        }
+
         .side-panel {
           position: relative;
           z-index: 2;
           min-width: 0;
-          background: rgba(32, 40, 78, 0.37);
-          backdrop-filter: blur(8px);
-          -webkit-backdrop-filter: blur(8px);
+          isolation: isolate;
+          background: transparent;
+          border: 0;
         }
 
-        .photos-panel {
-          border-right: 1px solid rgba(255, 255, 255, 0.17);
+        /*
+          Glass effect belongs to a pseudo-element, NOT the whole panel:
+          the fade softens each inner edge without fading text or controls.
+          Critically, there is still only ONE habitat image behind it.
+        */
+        .side-panel::before {
+          content: "";
+          position: absolute;
+          inset: 0;
+          z-index: 0;
+          pointer-events: none;
+          background: rgba(62, 56, 107, 0.62);
+          backdrop-filter: blur(12px) saturate(0.9);
+          -webkit-backdrop-filter: blur(12px) saturate(0.9);
         }
 
-        .purchase-panel {
-          border-left: 1px solid rgba(255, 255, 255, 0.17);
+        .photos-panel::before {
+          -webkit-mask-image: linear-gradient(to right, #000 0%, #000 85%, transparent 100%);
+          mask-image: linear-gradient(to right, #000 0%, #000 85%, transparent 100%);
+        }
+
+        .purchase-panel::before {
+          -webkit-mask-image: linear-gradient(to left, #000 0%, #000 85%, transparent 100%);
+          mask-image: linear-gradient(to left, #000 0%, #000 85%, transparent 100%);
         }
 
         .panel-inner {
           position: sticky;
+          z-index: 1;
           top: 0;
           min-height: 100dvh;
           padding:
@@ -1072,7 +1158,8 @@ export default function HabitatShopPage() {
           position: relative;
           isolation: isolate;
           overflow: hidden;
-          background: #7585c9;
+          background: transparent;
+          z-index: 1;
         }
 
         .habitat-scene {
@@ -1080,9 +1167,15 @@ export default function HabitatShopPage() {
           width: 100%;
           height: 100%;
           object-fit: cover;
-          display: block;
+          display: block; /* V22: restore the original centre-column framing */
           inset: 0;
           animation: sceneAppear 900ms ease both;
+          /* Feather the sharp hero into the diffused glass-panel backdrop.
+             Only the outer 5% of the central column is blended. */
+          -webkit-mask-image: linear-gradient(to right,
+            rgba(0,0,0,0.12) 0%, #000 5%, #000 95%, rgba(0,0,0,0.12) 100%);
+          mask-image: linear-gradient(to right,
+            rgba(0,0,0,0.12) 0%, #000 5%, #000 95%, rgba(0,0,0,0.12) 100%);
         }
 
         .scene-grain {
@@ -2110,6 +2203,17 @@ export default function HabitatShopPage() {
           .shop-layout {
             grid-template-columns: 1fr 1fr;
           }
+
+          /* The three columns become stacked: use the full hero without a side fade. */
+          .habitat-bleed { display: none; }
+          .habitat-scene {
+            display: block;
+            -webkit-mask-image: none;
+            mask-image: none;
+          }
+          .scene-panel { background: #7585c9; }
+          .side-panel { background: rgba(62, 56, 107, 0.96); }
+          .side-panel::before { content: none; }
 
           .scene-panel {
             grid-column: 1 / -1;

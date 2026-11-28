@@ -4,6 +4,9 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 
+// Use the same file for the preloaded portal and the world playback.
+const WORLD_VIDEO_SRC = "/uh-world-main-loop.mp4";
+
 /* =========================================
    UH.. RADIO — PLAYLIST
 ========================================= */
@@ -72,6 +75,8 @@ const BOOKS = [
     line: "다른 사람의 속도 말고, 나의 시간을 살고 싶을 때.",
     about: "시간을 훔치는 세계 속에서도 누군가의 이야기를 오래 들어주는 아이. 바쁜 일상에 잊었던 시간을 다시 떠올리게 하는 이야기.",
     accent: "#e6caa2",
+    cover: "https://t1.daumcdn.net/brunch/service/user/dCpO/image/lKintfFybi-Bwa-96irOX43-Z2A.jpg",
+    coverBackup: "https://image.yes24.com/goods/125711161/XL",
     coverStart: "#424e53",
     coverEnd: "#8f9790",
     motif: "◌",
@@ -85,6 +90,8 @@ const BOOKS = [
     line: "좋은 공간과 좋은 일을 만드는 태도를 천천히 생각하고 싶을 때.",
     about: "건축 설계사무소 사람들과 한 계절의 풍경. 화려한 사건보다 작업의 리듬, 공간의 결, 함께 보내는 시간에 마음이 머무는 소설.",
     accent: "#e9c3a4",
+    cover: "https://www.gimmyoung.com/filestore/book/gyfile/BOOK/BOOKCOVER/BC002732/450_BC002732.jpg",
+    coverBackup: "https://image.yes24.com/goods/110424003/XL",
     coverStart: "#83917d",
     coverEnd: "#cad0ad",
     motif: "⌂",
@@ -98,6 +105,8 @@ const BOOKS = [
     line: "낯선 존재와 서로 다른 세계를 상상해보고 싶은 밤.",
     about: "과학적 상상력으로 익숙한 세계를 살짝 비틀어, 멀리 있는 마음과 서로 다른 존재들이 어떤 방식으로 이어지는지 질문하는 소설집.",
     accent: "#c3cef4",
+    cover: "https://image.yes24.com/goods/74261416/XL",
+    coverBackup: "https://t1.daumcdn.net/brunch/service/user/6MBC/image/2telH0kHEVmpvtjsUY6XskSo72Q.png",
     coverStart: "#364b71",
     coverEnd: "#7785a8",
     motif: "✦",
@@ -111,6 +120,8 @@ const BOOKS = [
     line: "모습도 속도도 달라도, 나란히 걸을 수 있다는 걸 기억하고 싶을 때.",
     about: "서로 다른 존재들이 아주 긴 여행을 함께한다. 누군가를 있는 그대로 곁에 둔다는 것이 어떤 일인지 조용히 생각하게 하는 이야기.",
     accent: "#d4d9d4",
+    cover: "https://image.yes24.com/goods/97255028/XL",
+    coverBackup: "https://media.nowinseoul.com/2026/03/%EA%B8%B4%EA%B8%B4%EB%B0%A4-001.png",
     coverStart: "#464d67",
     coverEnd: "#a1a8ad",
     motif: "☾",
@@ -124,10 +135,82 @@ const BOOKS = [
     line: "매일 보던 것들이 조금 다르게 보였으면 하는 날.",
     about: "작은 별에서 온 여행자가 만나는 여러 세계와 사람들. 당연해 보이는 규칙을 잠시 낯설게 보게 하는 오래된 이야기.",
     accent: "#f1d99c",
+    cover: "https://image.aladin.co.kr/product/91/48/cover500/8954603092_3.jpg",
+    coverBackup: "https://image.yes24.com/goods/2543067/XL",
     coverStart: "#5a7892",
     coverEnd: "#b4b0bf",
     motif: "☆",
     url: "https://www.yes24.com/product/goods/348984",
+  },
+];
+
+/* =========================================
+   UH.. PLANTS — LITTLE GREENHOUSE
+   Flower meanings are traditional associations, which vary by source.
+   Botanical care notes follow RHS / NC State guidance.
+   Photo attributions are shown in the interface.
+========================================= */
+
+const PLANTS = [
+  {
+    id: "hoya",
+    name: "호야",
+    english: "Hoya",
+    latin: "Hoya carnosa",
+    meaning: "아름다운 사랑",
+    meaningEn: "BEAUTIFUL LOVE",
+    nickname: "THE SLOW FRIEND",
+    line: "Love that stays.",
+    note: "서두르지 않아도 괜찮아. 오래 머무는 마음은 천천히 자라니까.",
+    light: "밝은 간접광",
+    water: "흙이 마르면 충분히",
+    difficulty: "쉬움–보통",
+    tip: "배수가 좋은 흙과 화분을 좋아해. 물이 고인 채로 두지 말아줘.",
+    photo: "https://upload.wikimedia.org/wikipedia/commons/e/e5/Hoya_carnosa0.jpg",
+    photoAlt: "두툼하고 광택 있는 호야 카르노사의 잎",
+    photographer: "MPF",
+    license: "CC BY 2.5",
+    creditUrl: "https://commons.wikimedia.org/wiki/File:Hoya_carnosa0.jpg",
+  },
+  {
+    id: "pothos",
+    name: "스킨답서스",
+    english: "Pothos",
+    latin: "Epipremnum aureum",
+    meaning: "우아한 심성",
+    meaningEn: "A GRACEFUL HEART",
+    nickname: "THE EASYGOING FRIEND",
+    line: "Grow at your own pace.",
+    note: "누군가와 속도를 맞출 필요는 없어. 너만의 방향으로 자라면 돼.",
+    light: "밝은 간접광 · 반그늘",
+    water: "겉흙 2cm 정도가 마르면",
+    difficulty: "쉬움",
+    tip: "직사광선은 잎을 상하게 할 수 있어. 물을 너무 자주 주지 않는 게 좋아.",
+    photo: "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2a/Epipremnum_aureum_%28Golden_pothos%29.jpg/600px-Epipremnum_aureum_%28Golden_pothos%29.jpg",
+    photoAlt: "초록 잎이 풍성한 스킨답서스",
+    photographer: "Filo gèn'",
+    license: "CC BY-SA 4.0",
+    creditUrl: "https://commons.wikimedia.org/wiki/File:Epipremnum_aureum_(Golden_pothos).jpg",
+  },
+  {
+    id: "lavender",
+    name: "라벤더",
+    english: "Lavender",
+    latin: "Lavandula angustifolia",
+    meaning: "기다림",
+    meaningEn: "PATIENCE",
+    nickname: "THE PATIENT FRIEND",
+    line: "Good things take time.",
+    note: "모든 순간에 답이 필요한 건 아니야. 어떤 마음은 기다리는 동안 피어나니까.",
+    light: "햇빛 충분히 · 직사광선",
+    water: "흙이 마른 뒤 · 배수 중요",
+    difficulty: "보통 · 햇빛 필수",
+    tip: "실내의 어두운 자리는 피하고, 햇빛과 통풍이 좋은 곳에 두어줘.",
+    photo: "https://upload.wikimedia.org/wikipedia/commons/9/93/Lavandula-angustifolia-flowering.JPG",
+    photoAlt: "보라색 꽃이 피어난 라벤더",
+    photographer: "Sten Porse",
+    license: "CC BY-SA 3.0",
+    creditUrl: "https://commons.wikimedia.org/wiki/File:Lavandula-angustifolia-flowering.JPG",
   },
 ];
 
@@ -237,6 +320,11 @@ export default function Page() {
   const audioRef = useRef<HTMLAudioElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   const worldImageRef = useRef<HTMLImageElement>(null);
+  const portalVideoRef = useRef<HTMLVideoElement>(null);
+  const mainVideoRef = useRef<HTMLVideoElement>(null);
+  const enterWhenReadyRef = useRef(false);
+  const portalTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const roomMediaPreloadRef = useRef<HTMLImageElement[]>([]);
   const habitatTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const habitatTravelLockRef = useRef(false);
 
@@ -247,8 +335,12 @@ export default function Page() {
 
   /* LANDING / MAIN */
   const [showGlow, setShowGlow] = useState(false);
+  const [landingReady, setLandingReady] = useState(false);
   const [expanding, setExpanding] = useState(false);
   const [opened, setOpened] = useState(false);
+  const [portalVideoReady, setPortalVideoReady] = useState(false);
+  const [mainVideoReady, setMainVideoReady] = useState(false);
+  const [portalLoading, setPortalLoading] = useState(false);
   const [showMessage, setShowMessage] = useState(false);
 
   /* NAVIGATION */
@@ -292,9 +384,15 @@ export default function Page() {
   const [showBooks, setShowBooks] = useState(false);
   const [bookIndex, setBookIndex] = useState(0);
 
+  /* PLANTS — fourth room interaction */
+  const [showPlants, setShowPlants] = useState(false);
+  const [plantIndex, setPlantIndex] = useState(0);
+
 
   /* =========================================
      SESSION
+     Keep current navigation behavior: sessionStorage entered = world.
+     Popup flash protection below is intentionally independent.
   ========================================= */
 
   useEffect(() => {
@@ -314,24 +412,104 @@ export default function Page() {
     }
   }, []);
 
+  // V18 — Warm up the world video while the visitor is still in MY ROOM.
+  // The portal player remains mounted during the entire zoom handoff.
+  useEffect(() => {
+    const portal = portalVideoRef.current;
+    if (!portal) return;
+    portal.load();
+    void portal.play().catch(() => {
+      // On browsers that postpone playback, the user's portal click retries it.
+    });
+  }, []);
+
+  useEffect(() => () => {
+    if (portalTimerRef.current) clearTimeout(portalTimerRef.current);
+  }, []);
+
+  // Load room media ahead of interactions. Images loaded through Image() share the
+  // browser cache with poster <img> elements and the printed-CD CSS background.
+  // External movie hosts can still be slow or restrict hotlinking; preloading
+  // avoids waiting until a popup is clicked to begin those requests.
+  useEffect(() => {
+    const sources = ["/radio-cd-printed.webp", BOOKS[0].cover, ...MOVIES.map((movie) => movie.poster)];
+    const images = sources.map((src) => {
+      const item = new window.Image();
+      item.decoding = "async";
+      item.src = src;
+      // Decode proactively so the first visible frame does less image work.
+      if (typeof item.decode === "function") {
+        void item.decode().catch(() => {});
+      }
+      return item;
+    });
+    // Keep references alive throughout the component mount.
+    roomMediaPreloadRef.current = images;
+    // The retro font is otherwise first used only when a popup mounts.
+    // Warm it here to avoid a first-click font swap on slower connections.
+    if (document.fonts && typeof document.fonts.load === "function") {
+      void document.fonts.load('800 18px "Handjet"', "UH.. RADIO TV BOOKS").catch(() => {});
+    }
+    return () => { roomMediaPreloadRef.current = []; };
+  }, []);
+
   // Preload destination scenery to prevent a flash during the scene reveal.
   useEffect(() => {
+    if (!opened) return;
     ["/hoom.webp", "/zizi.webp", "/woom.webp"].forEach((src) => {
       const scene = new window.Image();
       scene.src = src;
     });
-  }, []);
+  }, [opened]);
 
-  /* LANDING GLOW */
+  /* LANDING FIRST PAINT
+     Wait until the actual landing image is decoded before mounting the
+     interactive SVG glow layer. Prevents four lights flashing on a blank
+     background while /landing.webp is still loading.
+  */
   useEffect(() => {
     if (opened) return;
+
+    let cancelled = false;
+    const landingImage = new window.Image();
+    landingImage.decoding = "async";
+
+    const finishLoading = () => {
+      const decode =
+        typeof landingImage.decode === "function"
+          ? landingImage.decode().catch(() => {})
+          : Promise.resolve();
+
+      void decode.then(() => {
+        if (!cancelled && landingImage.naturalWidth > 0) {
+          setLandingReady(true);
+        }
+      });
+    };
+
+    landingImage.addEventListener("load", finishLoading);
+    landingImage.src = "/landing.webp";
+
+    if (landingImage.complete && landingImage.naturalWidth > 0) {
+      finishLoading();
+    }
+
+    return () => {
+      cancelled = true;
+      landingImage.removeEventListener("load", finishLoading);
+    };
+  }, [opened]);
+
+  /* LANDING GLOW — delay begins only after landing artwork is ready */
+  useEffect(() => {
+    if (opened || !landingReady) return;
 
     const timer = setTimeout(() => {
       setShowGlow(true);
     }, 3000);
 
     return () => clearTimeout(timer);
-  }, [opened]);
+  }, [opened, landingReady]);
 
   /* SCROLL LOCK */
   useEffect(() => {
@@ -351,13 +529,14 @@ export default function Page() {
 
   /* ESC — CLOSE POPUPS */
   useEffect(() => {
-    if (!showRadio && !showTV && !showBooks && !selectedHabitat) return;
+    if (!showRadio && !showTV && !showBooks && !showPlants && !selectedHabitat) return;
 
     const handleEscape = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         setShowRadio(false);
         setShowTV(false);
         setShowBooks(false);
+        setShowPlants(false);
         setSelectedHabitat(null);
       }
     };
@@ -367,7 +546,7 @@ export default function Page() {
     return () => {
       window.removeEventListener("keydown", handleEscape);
     };
-  }, [showRadio, showTV, showBooks, selectedHabitat]);
+  }, [showRadio, showTV, showBooks, showPlants, selectedHabitat]);
 
   /* BOOKS — arrow keys for the mini library */
   useEffect(() => {
@@ -385,6 +564,23 @@ export default function Page() {
     window.addEventListener("keydown", onBookArrow);
     return () => window.removeEventListener("keydown", onBookArrow);
   }, [showBooks]);
+
+  /* PLANTS — arrow keys move through the greenhouse collection. */
+  useEffect(() => {
+    if (!showPlants) return;
+    const onPlantArrow = (event: KeyboardEvent) => {
+      if (event.key === "ArrowRight") {
+        event.preventDefault();
+        setPlantIndex((index) => (index + 1) % PLANTS.length);
+      }
+      if (event.key === "ArrowLeft") {
+        event.preventDefault();
+        setPlantIndex((index) => (index - 1 + PLANTS.length) % PLANTS.length);
+      }
+    };
+    window.addEventListener("keydown", onPlantArrow);
+    return () => window.removeEventListener("keydown", onPlantArrow);
+  }, [showPlants]);
 
   /* NAVIGATION — OUTSIDE CLICK */
   useEffect(() => {
@@ -497,7 +693,9 @@ export default function Page() {
       scale,
     });
 
-    // Allow the original-size artwork to paint before scaling.
+    // V19: The *existing playing main video* now becomes the traveling
+    // artwork, so the same decoded frame continues through the approach.
+    // Allow its fixed-position starting geometry to paint before scaling.
     requestAnimationFrame(() => {
       requestAnimationFrame(() => setTravelZoomed(true));
     });
@@ -535,25 +733,77 @@ export default function Page() {
      PORTAL FUNCTIONS
   ========================================= */
 
-  const handleEnterMain = () => {
+  // Begin the original three-second circular reveal only after the
+  // preloaded portal video has a decoded frame. This avoids a still-image flash.
+  const startPortalTransition = () => {
     if (expanding || opened) return;
+    enterWhenReadyRef.current = false;
+    setPortalLoading(false);
 
     setShowRadio(false);
     setShowTV(false);
     setShowBooks(false);
+    setShowPlants(false);
     setShowMenu(false);
     setShowPlay(false);
     setShowShop(false);
     setSelectedHabitat(null);
     setActiveHabitat(null);
-    setExpanding(true);
+    setMainVideoReady(false);
 
+    // The actual moving video is already mounted inside .portal-main.
+    const portalPlayer = portalVideoRef.current;
+    if (portalPlayer) void portalPlayer.play().catch(() => {});
+    setExpanding(true);
     sessionStorage.setItem("entered", "true");
 
-    setTimeout(() => {
+    if (portalTimerRef.current) clearTimeout(portalTimerRef.current);
+    portalTimerRef.current = setTimeout(() => {
       setOpened(true);
       setExpanding(false);
+      // Do NOT remove the portal here. It stays over the new page until
+      // the main player's first real video frame is displayed.
     }, 3000);
+  };
+
+  const handlePortalVideoLoaded = () => {
+    setPortalVideoReady(true);
+    if (enterWhenReadyRef.current) {
+      startPortalTransition();
+    }
+  };
+
+  const handleEnterMain = () => {
+    if (expanding || opened || enterWhenReadyRef.current) return;
+    const portalPlayer = portalVideoRef.current;
+
+    // readyState >= 2 means there is actual decoded frame data available.
+    if (portalPlayer && portalPlayer.readyState >= 2) {
+      startPortalTransition();
+      return;
+    }
+
+    enterWhenReadyRef.current = true;
+    setPortalLoading(true);
+    if (portalPlayer) {
+      portalPlayer.preload = "auto";
+      portalPlayer.load();
+      void portalPlayer.play().catch(() => {});
+    }
+  };
+
+  // Set 'ready' only after the browser has delivered a visible video frame.
+  // Merely loading metadata would be too early and expose the fallback image.
+  const handleMainVideoPlaying = () => {
+    const player = mainVideoRef.current;
+    if (!player || player.readyState < 2) return;
+    if (typeof player.requestVideoFrameCallback === "function") {
+      player.requestVideoFrameCallback(() => {
+        requestAnimationFrame(() => setMainVideoReady(true));
+      });
+    } else {
+      requestAnimationFrame(() => setMainVideoReady(true));
+    }
   };
 
   const handleBackToLanding = () => {
@@ -566,13 +816,18 @@ export default function Page() {
     delete document.documentElement.dataset.uhHabitatArrival;
     sessionStorage.removeItem("entered");
 
+    if (portalTimerRef.current) clearTimeout(portalTimerRef.current);
+    enterWhenReadyRef.current = false;
     setOpened(false);
     setExpanding(false);
+    setMainVideoReady(false);
+    setPortalLoading(false);
     setShowGlow(false);
     setShowMessage(false);
     setShowRadio(false);
     setShowTV(false);
     setShowBooks(false);
+    setShowPlants(false);
     setShowMenu(false);
     setShowPlay(false);
     setShowShop(false);
@@ -656,6 +911,20 @@ export default function Page() {
 
   return (
     <>
+      {/* Load the room backdrop before overlay lights can appear. */}
+      <link rel="preload" as="image" href="/landing.webp" fetchPriority="high" />
+      {/* Start connection and image requests BEFORE the first RADIO / TV click. */}
+      <link rel="preconnect" href="https://fonts.googleapis.com" />
+      <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+      <link rel="preload" as="image" href="/radio-cd-printed.webp" fetchPriority="high" />
+      <link rel="preconnect" href="https://upload.wikimedia.org" />
+      <link rel="preconnect" href="https://m.media-amazon.com" />
+      <link rel="preconnect" href="https://all.web.img.acsta.net" />
+      {/* Open-source Handjet with horizontal-bar dot-matrix texture; scoped to UH.. FM only. */}
+      <link
+        rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Handjet:ELGR,ELSH,wght@1,4.5,400;1,4.5,500;1,4.5,600;1,4.5,700;1,4.5,800;1,4.5,900&display=swap"
+      />
       {/* =====================================
           AUDIO
       ===================================== */}
@@ -690,9 +959,9 @@ export default function Page() {
         <div className="landing-wrap">
           <div className="landing-base" />
 
-          {showGlow && <div className="landing-glow" />}
+          {landingReady && showGlow && <div className="landing-glow" />}
 
-          {!expanding && (
+          {landingReady && !expanding && (
             <svg
               className="landing-hotspots"
               viewBox="0 0 2048 1152"
@@ -719,6 +988,13 @@ export default function Page() {
                   <stop offset="38%" stopColor="#ffdaad" stopOpacity="0.22" />
                   <stop offset="100%" stopColor="#ffdaad" stopOpacity="0" />
                 </radialGradient>
+                {/* Subtle green-white light belongs to the plants at the window. */}
+                <radialGradient id="room-hover-plants-light">
+                  <stop offset="0%" stopColor="#efffd7" stopOpacity="0.62" />
+                  <stop offset="34%" stopColor="#c8efc9" stopOpacity="0.36" />
+                  <stop offset="72%" stopColor="#a3d6ca" stopOpacity="0.10" />
+                  <stop offset="100%" stopColor="#a3d6ca" stopOpacity="0" />
+                </radialGradient>
               </defs>
 
               {/* RADIO */}
@@ -740,11 +1016,11 @@ export default function Page() {
                 role="button"
                 tabIndex={0}
                 aria-label="Open radio"
-                onClick={() => { setShowTV(false); setShowBooks(false); setShowRadio(true); }}
+                onClick={() => { setShowTV(false); setShowBooks(false); setShowPlants(false); setShowRadio(true); }}
                 onKeyDown={(e) => {
                   if (e.key === "Enter" || e.key === " ") {
                     e.preventDefault();
-                    setShowTV(false); setShowBooks(false); setShowRadio(true);
+                    setShowTV(false); setShowBooks(false); setShowPlants(false); setShowRadio(true);
                   }
                 }}
               />
@@ -770,11 +1046,11 @@ export default function Page() {
                 role="button"
                 tabIndex={0}
                 aria-label="Open movie recommendations"
-                onClick={() => { setShowRadio(false); setShowBooks(false); setShowTV(true); }}
+                onClick={() => { setShowRadio(false); setShowBooks(false); setShowPlants(false); setShowTV(true); }}
                 onKeyDown={(e) => {
                   if (e.key === "Enter" || e.key === " ") {
                     e.preventDefault();
-                    setShowRadio(false); setShowBooks(false); setShowTV(true);
+                    setShowRadio(false); setShowBooks(false); setShowPlants(false); setShowTV(true);
                   }
                 }}
               />
@@ -801,6 +1077,7 @@ export default function Page() {
                 onClick={() => {
                   setShowRadio(false);
                   setShowTV(false);
+                  setShowPlants(false);
                   setShowBooks(true);
                 }}
                 onKeyDown={(e) => {
@@ -808,30 +1085,109 @@ export default function Page() {
                     e.preventDefault();
                     setShowRadio(false);
                     setShowTV(false);
+                    setShowPlants(false);
                     setShowBooks(true);
                   }
                 }}
               />
               </g>
+
+              {/* PLANTS — both actual potted plants on the windowsill.
+                  Coordinates align to the original 2048 × 1152 landing image;
+                  preserveAspectRatio="xMidYMid slice" matches background-size: cover.
+                  Separate leaf/pot outlines share ONE accessible interactive area. */}
+              <g className="room-hover-target room-plants-target">
+                <ellipse
+                  className="room-hover-aura"
+                  cx="1362" cy="395" rx="67" ry="74"
+                  fill="url(#room-hover-plants-light)"
+                  filter="url(#room-hover-soft-glow)"
+                  pointerEvents="none"
+                />
+                <ellipse
+                  className="room-hover-aura"
+                  cx="1441" cy="395" rx="79" ry="83"
+                  fill="url(#room-hover-plants-light)"
+                  filter="url(#room-hover-soft-glow)"
+                  pointerEvents="none"
+                />
+                <g className="room-plants-sparkles" pointerEvents="none" aria-hidden="true">
+                  <path className="plants-sparkle plants-sparkle-one" d="M1341 357 v-11 M1335.5 351.5 h11" />
+                  <path className="plants-sparkle plants-sparkle-two" d="M1446 332 v-13 M1439.5 325.5 h13" />
+                  <path className="plants-sparkle plants-sparkle-three" d="M1481 382 v-9 M1476.5 377.5 h9" />
+                  <circle className="plants-sparkle plants-sparkle-four" cx="1400" cy="374" r="2" />
+                </g>
+                <path
+                  className="interactive-hotspot plants-hotspot"
+                  d="M1325 369 L1335 358 L1350 346 L1375 350 L1394 361 L1404 379 L1401 416 L1388 443 L1338 440 L1326 416 Z M1397 365 L1408 341 L1424 332 L1442 345 L1460 360 L1482 380 L1481 406 L1475 445 L1402 443 L1398 409 Z"
+                  fill="transparent"
+                  role="button"
+                  tabIndex={0}
+                  aria-label="Open UH Plants at the windowsill"
+                  onClick={() => {
+                    setShowRadio(false);
+                    setShowTV(false);
+                    setShowBooks(false);
+                    setShowPlants(true);
+                  }}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter" || event.key === " ") {
+                      event.preventDefault();
+                      setShowRadio(false);
+                      setShowTV(false);
+                      setShowBooks(false);
+                      setShowPlants(true);
+                    }
+                  }}
+                />
+              </g>
             </svg>
           )}
 
-          {/* PORTAL */}
-          {!expanding && (
+          {/* PORTAL — only interactive after landing image is visible */}
+          {landingReady && !expanding && (
             <button
               type="button"
-              className="click-area"
+              className={`click-area ${portalLoading ? "click-area-loading" : ""}`}
               onClick={handleEnterMain}
+              aria-busy={portalLoading}
               aria-label="Enter main page"
             />
           )}
 
-          {/* PORTAL ANIMATION */}
-          {expanding && (
-            <div className="portal">
-              <div className="portal-main" />
-            </div>
-          )}
+        </div>
+      )}
+
+      {/* V18: Video-first portal. Its player is already mounted and warming up
+          while the landing room is visible. Keep it over the main page until
+          the new world player has drawn its first moving frame. */}
+      {(!opened || !mainVideoReady) && (
+        <div
+          className={`portal ${expanding || opened ? "portal--expanding" : ""}`}
+          aria-hidden="true"
+        >
+          <div className="portal-main">
+            <video
+              ref={portalVideoRef}
+              className="portal-world-video"
+              src={WORLD_VIDEO_SRC}
+              autoPlay
+              muted
+              loop
+              playsInline
+              preload="auto"
+              onLoadedData={handlePortalVideoLoaded}
+              onCanPlay={() => setPortalVideoReady(true)}
+              onError={() => {
+                // Preserve the ability to enter even if the video fails to load:
+                // .portal-main retains the original static image as a fallback.
+                if (enterWhenReadyRef.current) startPortalTransition();
+              }}
+              style={{ opacity: portalVideoReady ? 1 : 0 }}
+              disablePictureInPicture
+              aria-hidden="true"
+            />
+          </div>
         </div>
       )}
 
@@ -845,10 +1201,48 @@ export default function Page() {
             className="world-art"
             data-active={activeHabitat ?? ""}
           >
+            {/* Keep the original image for layout, zoom geometry and video fallback. */}
             <img
               ref={worldImageRef}
               src="/main.webp"
               alt="어쩜쩜의 구름, 숲, 빙하 서식지"
+            />
+
+            {/* V19: Reuse this SAME playing video for the habitat zoom.
+                Never replace it with /main.webp or mount a second player. */}
+            <video
+              ref={mainVideoRef}
+              className={`world-video${travelHabitat ? ` is-traveling ${travelHabitat === "cloud" ? "is-hoom" : travelHabitat === "forest" ? "is-zizi" : "is-woom"}` : ""}${travelZoomed ? " is-moving" : ""}`}
+              style={travelHabitat && travelFrame ? {
+                left: travelFrame.left,
+                top: travelFrame.top,
+                width: travelFrame.width,
+                height: travelFrame.height,
+                transform: travelZoomed
+                  ? `translate3d(${travelFrame.dx}px, ${travelFrame.dy}px, 0) scale(${travelFrame.scale})`
+                  : "translate3d(0, 0, 0) scale(1)",
+              } : undefined}
+              src={WORLD_VIDEO_SRC}
+              autoPlay
+              loop
+              muted
+              playsInline
+              preload="auto"
+              onLoadedMetadata={() => {
+                // Start near the portal's current point in the same 8s loop.
+                const portalPlayer = portalVideoRef.current;
+                const mainPlayer = mainVideoRef.current;
+                if (portalPlayer && mainPlayer && Number.isFinite(portalPlayer.currentTime)) {
+                  try { mainPlayer.currentTime = portalPlayer.currentTime; } catch { /* harmless */ }
+                }
+              }}
+              onLoadedData={() => {
+                const mainPlayer = mainVideoRef.current;
+                if (mainPlayer) void mainPlayer.play().catch(() => {});
+              }}
+              onPlaying={handleMainVideoPlaying}
+              aria-hidden="true"
+              disablePictureInPicture
             />
 
             {/* =================================
@@ -1394,22 +1788,9 @@ export default function Page() {
           aria-modal="true"
           aria-label={`Entering ${HABITAT_CAMERA[travelHabitat].name}`}
         >
-          {/* Match the scene beneath the artwork if the browser viewport is unusually tall. */}
-          <div className="habitat-travel-backfill" aria-hidden="true" />
-          <img
-            className="habitat-travel-image"
-            src="/main.webp"
-            alt={`Approaching ${HABITAT_CAMERA[travelHabitat].name} habitat`}
-            style={{
-              left: travelFrame.left,
-              top: travelFrame.top,
-              width: travelFrame.width,
-              height: travelFrame.height,
-              transform: travelZoomed
-                ? `translate3d(${travelFrame.dx}px, ${travelFrame.dy}px, 0) scale(${travelFrame.scale})`
-                : "translate3d(0, 0, 0) scale(1)",
-            }}
-          />
+          {/* V19: The live .world-video remains mounted inside .world-art.
+              It is positioned fixed and enlarged above the page (z-index 116).
+              This overlay (z-index 117) only adds fog/light/destination art. */}
           <div className="habitat-travel-vignette" aria-hidden="true" />
           {travelHabitat === "cloud" && (
             <div className={`hoom-passage ${travelZoomed ? "is-moving" : ""}`} aria-hidden="true">
@@ -1516,26 +1897,27 @@ export default function Page() {
           UH.. RADIO PLAYER
       ===================================== */}
 
-      {showRadio && (
-        <div
-          className="radio-overlay"
-          onClick={() => setShowRadio(false)}
-        >
+      {/* Popups remain in the DOM for media preloading, but inline display:none prevents first-paint flashes before CSS loads. */}
+      <div
+        className={`radio-overlay ${showRadio ? "" : "is-idle"}`}
+        style={{ display: showRadio && !opened ? undefined : "none" }}
+        aria-hidden={!showRadio || opened}
+        inert={!showRadio}
+        onClick={() => setShowRadio(false)}
+      >
           <section
             className="radio-window"
             role="dialog"
             aria-modal="true"
-            aria-label="UH Radio player"
-            onClick={(e) => e.stopPropagation()}
+            aria-labelledby="uh-fm-title"
+            onClick={(event) => event.stopPropagation()}
           >
-            <div className="radio-header">
-              <div>
-                <div className="radio-eyebrow">
-                  YOUR PRIVATE FREQUENCY
-                </div>
-                <h2>uh.. radio</h2>
+            <header className="radio-titlebar">
+              <div className="radio-titlebar-brand">
+                <span className="radio-titlebar-indicator" aria-hidden="true" />
+                <span id="uh-fm-title">UH.. FM</span>
+                <span className="radio-titlebar-file">/ PERSONAL RADIO · 001</span>
               </div>
-
               <button
                 type="button"
                 className="radio-close"
@@ -1544,184 +1926,167 @@ export default function Page() {
               >
                 ×
               </button>
+            </header>
+
+            <div className="radio-editorial-strip" aria-hidden="true">
+              <span>A LITTLE SOUND FOR YOU</span>
+              <span>AN INTERNET ROOM / EST. 2026</span>
             </div>
 
-            <div className="radio-cover">
-              <div className="radio-cover-small">
-                VOL. 001
+            <div className="radio-body">
+              <div className="radio-left">
+                <div className="radio-hero-topline">
+                  <span>THE MONTHLY DISC</span>
+                  <span>VOL. 001</span>
+                </div>
+
+                <div className="radio-cd-stage">
+                  {/* A second, deliberately overlapping old desktop window houses the disc. */}
+                  <div className="radio-disc-window" aria-hidden="true">
+                    <div className="radio-disc-window-bar">
+                      <span><span className="radio-disc-window-icon">◈</span> CD_PLAYER.EXE</span>
+                      <span className="radio-disc-window-buttons">_ □ ×</span>
+                    </div>
+                    <div className="radio-disc-surface">
+                      <div className={`radio-disc ${isPlaying ? "is-playing" : ""}`}>
+                        <div className="radio-disc-groove" />
+                        <div className="radio-disc-center" />
+                      </div>
+                    </div>
+                  </div>
+                  <div className="radio-sleeve" aria-hidden="true">
+                    <div className="radio-sleeve-band">UH.. / ARCHIVE NO. 001</div>
+                    <div className="radio-sleeve-graphic">
+                      <span className="radio-graphic-sun" />
+                      <span className="radio-graphic-horizon" />
+                      <span className="radio-graphic-mini-star">✳</span>
+                    </div>
+                    <div className="radio-sleeve-name">A ROOM<br />OF MY OWN</div>
+                    <div className="radio-sleeve-footer">SOUND FOR SLOW AFTERNOONS · UH.. FM</div>
+                  </div>
+                  <div className="radio-stage-stamp" aria-hidden="true">STEREO<br />33⅓ RPM</div>
+                </div>
+
+                <div className="radio-now">
+                  <div className="radio-kicker">
+                    <span className={`radio-playing-light ${isPlaying ? "on" : ""}`} />
+                    {isPlaying ? "ON AIR" : "NOW SELECTED"} — {String(trackIndex + 1).padStart(2, "0")} / 03
+                  </div>
+                  <strong>{PLAYLIST[trackIndex].title}</strong>
+                  <span>{PLAYLIST[trackIndex].artist}</span>
+                </div>
+                <div className="radio-progress">
+                  <input
+                    type="range"
+                    min={0}
+                    max={duration || 1}
+                    step={0.1}
+                    value={Math.min(currentTime, duration || 1)}
+                    onChange={(event) => handleSeek(Number(event.target.value))}
+                    aria-label="Seek audio"
+                  />
+                  <div className="radio-times">
+                    <span>{formatTime(currentTime)}</span>
+                    <span>{formatTime(duration)}</span>
+                  </div>
+                </div>
+                <div className="radio-controls">
+                  <button type="button" onClick={() => skipTrack(-1)} aria-label="Previous track">◀◀</button>
+                  <button
+                    type="button"
+                    className="radio-play"
+                    onClick={togglePlay}
+                    aria-label={isPlaying ? "Pause" : "Play"}
+                  >
+                    {isPlaying ? "Ⅱ  PAUSE" : "▶  PLAY"}
+                  </button>
+                  <button type="button" onClick={() => skipTrack(1)} aria-label="Next track">▶▶</button>
+                </div>
+                <div className="radio-volume">
+                  <span>VOL</span>
+                  <input
+                    type="range"
+                    min={0}
+                    max={1}
+                    step={0.01}
+                    value={volume}
+                    onChange={(event) => handleVolume(Number(event.target.value))}
+                    aria-label="Volume"
+                  />
+                  <span>{Math.round(volume * 100)}%</span>
+                </div>
               </div>
 
-              <div className="radio-cover-title">
-                아무것도
-                <br />
-                아닌 날.
+              <div className="radio-right">
+                <div className="radio-right-heading">
+                  <span>UH.. RADIO PRESENTS</span>
+                  <h2>Good things<br /><em>take time.</em></h2>
+                  <p>Three little songs to keep you company.</p>
+                </div>
+                <div className="radio-list-heading">
+                  <span>THIS MONTH&apos;S SELECTION</span>
+                  <span>03 TRACKS</span>
+                </div>
+                <div className="radio-track-list">
+                  {PLAYLIST.map((track, index) => (
+                    <button
+                      type="button"
+                      key={track.file}
+                      className={`radio-track ${index === trackIndex ? "active" : ""}`}
+                      aria-current={index === trackIndex ? "true" : undefined}
+                      onClick={() => void playTrack(index)}
+                    >
+                      <span className="radio-track-number">{String(index + 1).padStart(2, "0")}</span>
+                      <span className="radio-track-info">
+                        <strong>{track.title}</strong>
+                        <small>{track.artist}</small>
+                      </span>
+                      <span className="radio-track-icon">{index === trackIndex && isPlaying ? "Ⅱ" : "↗"}</span>
+                    </button>
+                  ))}
+                </div>
+                <div className="radio-message">
+                  <span>✳  A NOTE FROM THE ROOM</span>
+                  <p>Somewhere to be, without having to be anything.</p>
+                </div>
+                {audioError && <p className="radio-error" role="alert">{audioError}</p>}
+                <div className="radio-right-bottom">
+                  <span>UH.. WORLD / COLLECTION 001</span>
+                  <span>♥ MADE FOR QUIET MOMENTS</span>
+                </div>
               </div>
-
-              <div className="radio-cover-bottom">
-                A ROOM OF MY OWN
-              </div>
-            </div>
-
-            <div className="radio-now">
-              <span>
-                NOW PLAYING —{" "}
-                {String(trackIndex + 1).padStart(2, "0")}
-                /03
-              </span>
-
-              <strong>
-                {PLAYLIST[trackIndex].title}
-              </strong>
-
-              <span>
-                {PLAYLIST[trackIndex].artist}
-              </span>
-            </div>
-
-            <div className="radio-progress">
-              <input
-                type="range"
-                min={0}
-                max={duration || 1}
-                step={0.1}
-                value={Math.min(
-                  currentTime,
-                  duration || 1
-                )}
-                onChange={(e) =>
-                  handleSeek(Number(e.target.value))
-                }
-                aria-label="Seek audio"
-              />
-
-              <div className="radio-times">
-                <span>{formatTime(currentTime)}</span>
-                <span>{formatTime(duration)}</span>
-              </div>
-            </div>
-
-            <div className="radio-controls">
-              <button
-                type="button"
-                onClick={() => skipTrack(-1)}
-                aria-label="Previous track"
-              >
-                ◀◀
-              </button>
-
-              <button
-                type="button"
-                className="radio-play"
-                onClick={togglePlay}
-                aria-label={isPlaying ? "Pause" : "Play"}
-              >
-                {isPlaying ? "Ⅱ" : "▶"}
-              </button>
-
-              <button
-                type="button"
-                onClick={() => skipTrack(1)}
-                aria-label="Next track"
-              >
-                ▶▶
-              </button>
-            </div>
-
-            <div className="radio-volume">
-              <span>VOL</span>
-
-              <input
-                type="range"
-                min={0}
-                max={1}
-                step={0.01}
-                value={volume}
-                onChange={(e) =>
-                  handleVolume(Number(e.target.value))
-                }
-                aria-label="Volume"
-              />
-            </div>
-
-            <div className="radio-divider" />
-
-            <div className="radio-list-title">
-              THIS MONTH&apos;S SELECTION
-            </div>
-
-            <div className="radio-track-list">
-              {PLAYLIST.map((track, index) => (
-                <button
-                  type="button"
-                  className={
-                    index === trackIndex
-                      ? "radio-track active"
-                      : "radio-track"
-                  }
-                  key={track.file}
-                  onClick={() => playTrack(index)}
-                >
-                  <span className="radio-track-number">
-                    {String(index + 1).padStart(2, "0")}
-                  </span>
-
-                  <span className="radio-track-info">
-                    <strong>{track.title}</strong>
-                    <small>{track.artist}</small>
-                  </span>
-
-                  <span className="radio-track-icon">
-                    {index === trackIndex && isPlaying
-                      ? "Ⅱ"
-                      : "▶"}
-                  </span>
-                </button>
-              ))}
-            </div>
-
-            {audioError && (
-              <p className="radio-error">
-                {audioError}
-              </p>
-            )}
-
-            <div className="radio-footer">
-              SOMEWHERE TO BE, WITHOUT HAVING
-              TO BE ANYTHING.
             </div>
           </section>
         </div>
-      )}
+
 
       {/* =====================================
-          UH.. TV
+          UH.. TV — PRIVATE SCREENING
+          Same grayscale desktop language as UH.. FM.
+          Original three film recommendations and posters are unchanged.
       ===================================== */}
 
-      {showTV && (
-        <div
-          className="tv-overlay"
-          onClick={() => setShowTV(false)}
-        >
+      {/* Mounted from the start: first click reveals an already-warmed media window. */}
+      <div
+        className={`tv-overlay ${showTV ? "" : "is-idle"}`}
+        style={{ display: showTV && !opened ? undefined : "none" }}
+        aria-hidden={!showTV || opened}
+        inert={!showTV}
+        onClick={() => setShowTV(false)}
+      >
           <section
             className="tv-window"
             role="dialog"
             aria-modal="true"
-            aria-label="UH TV movie recommendations"
-            onClick={(e) => e.stopPropagation()}
+            aria-labelledby="uh-tv-title"
+            onClick={(event) => event.stopPropagation()}
           >
-            <div className="tv-topbar">
-              <div>
-                <div className="tv-kicker">
-                  CHANNEL 001 · FILMS FOR THE HEART
-                </div>
-
-                <h2>uh.. tv</h2>
-
-                <p>
-                  오늘 밤, 잠깐 쉬어가도 괜찮아.
-                </p>
+            <header className="tv-titlebar">
+              <div className="tv-titlebar-brand">
+                <span className="tv-titlebar-indicator" aria-hidden="true" />
+                <span id="uh-tv-title">UH.. TV</span>
+                <span className="tv-titlebar-file">/ FILM_ARCHIVE.EXE · 001</span>
               </div>
-
               <button
                 type="button"
                 className="tv-close"
@@ -1730,157 +2095,366 @@ export default function Page() {
               >
                 ×
               </button>
+            </header>
+
+            <div className="tv-editorial-strip">
+              <span>CHANNEL 001 / FILMS FOR THE HEART</span>
+              <span>AN INTERNET ROOM · EST. 2026</span>
             </div>
 
-            <div className="tv-screen">
-              <div className="tv-screen-label">
-                TONIGHT&apos;S COMFORT FILMS — 3 PICKS
+            <div className="tv-content">
+              <div className="tv-intro">
+                <div>
+                  <span className="tv-eyebrow">UH.. WORLD PRESENTS / THE PRIVATE SCREENING</span>
+                  <h2>Stay for <em>a while.</em></h2>
+                  <p>오늘 밤, 잠깐 쉬어가도 괜찮아.</p>
+                </div>
+                <div className="tv-intro-counter" aria-label="3 movie recommendations">
+                  <span>TONIGHT&apos;S COMFORT FILMS</span>
+                  <strong>03 <small>/ PICKS</small></strong>
+                </div>
               </div>
 
-              <div className="movie-grid">
-                {MOVIES.map((movie, index) => (
-                  <article
-                    className="movie-card"
-                    key={movie.title}
-                  >
-                    <div className="movie-poster-frame">
-                      <img
-                        src={movie.poster}
-                        alt={`${movie.korean} 공식 영화 포스터`}
-                        loading="lazy"
-                      />
+              <div className="tv-movie-browser">
+                {/* One featured film on the left, two smaller archive cards on the right. */}
+                <article className="tv-feature">
+                  <div className="tv-panel-title">
+                    <span>NOW ON SCREEN</span>
+                    <span>FILM 01 / 03</span>
+                  </div>
+                  <div className="tv-feature-body">
+                    <div className="tv-feature-poster-shell">
+                      <div className="tv-poster-filebar">
+                        <span>POSTER_01.JPG</span><span>□ ×</span>
+                      </div>
+                      <div className="tv-feature-poster">
+                        <img
+                          src={MOVIES[0].poster}
+                          alt={`${MOVIES[0].korean} 영화 포스터`}
+                          loading="eager"
+                          decoding="async"
+                        />
+                      </div>
                     </div>
-
-                    <div className="movie-number">
-                      0{index + 1} / 03
+                    <div className="tv-feature-details">
+                      <span className="tv-film-index">01 / FEATURE FILM</span>
+                      <h3>{MOVIES[0].title}</h3>
+                      <span className="tv-film-meta">{MOVIES[0].korean} · {MOVIES[0].year}</span>
+                      <div className="tv-film-divider" />
+                      <span className="tv-note-label">A NOTE FROM THE ROOM</span>
+                      <p>{MOVIES[0].note}</p>
+                      <span className="tv-film-signature">UH.. FILM COLLECTION / 001</span>
                     </div>
+                  </div>
+                </article>
 
-                    <h3>{movie.title}</h3>
-
-                    <div className="movie-subtitle">
-                      {movie.korean} · {movie.year}
-                    </div>
-
-                    <p>{movie.note}</p>
-                  </article>
-                ))}
+                <div className="tv-side-films">
+                  <div className="tv-panel-title">
+                    <span>ALSO IN THE ARCHIVE</span>
+                    <span>02 FILMS</span>
+                  </div>
+                  {MOVIES.slice(1).map((movie, index) => (
+                    <article className="tv-mini-film" key={movie.title}>
+                      <div className="tv-mini-poster-shell">
+                        <span className="tv-mini-poster-index">0{index + 2}</span>
+                        <img
+                          src={movie.poster}
+                          alt={`${movie.korean} 영화 포스터`}
+                          loading="eager"
+                          decoding="async"
+                        />
+                      </div>
+                      <div className="tv-mini-details">
+                        <span className="tv-film-index">0{index + 2} / 03 · {movie.year}</span>
+                        <h3>{movie.title}</h3>
+                        <span className="tv-film-meta">{movie.korean}</span>
+                        <div className="tv-film-divider" />
+                        <p>{movie.note}</p>
+                      </div>
+                    </article>
+                  ))}
+                </div>
               </div>
 
-              <div className="tv-screen-footer">
-                CURATED WITH LOVE, UH..
+              <div className="tv-footerbar">
+                <span>CURATED WITH LOVE, UH..</span>
+                <span><span className="tv-status-dot" aria-hidden="true" /> UH.. BROADCASTING SYSTEM / STANDBY</span>
               </div>
-            </div>
-
-            <div className="tv-bottom">
-              <span>UH.. BROADCASTING SYSTEM</span>
-              <span>● STANDBY</span>
             </div>
           </section>
         </div>
-      )}
+
 
       {/* =====================================
-          UH.. BOOKS — THE LITTLE LIBRARY
+          UH.. BOOKS — THE LITTLE LIBRARY / GRAYSCALE ARCHIVE
+          Same old-desktop language as UH.. FM and UH.. TV.
+          The five original titles, their text and links are untouched.
       ===================================== */}
 
-      {showBooks && (
-        <div
-          className="books-overlay"
-          onClick={() => setShowBooks(false)}
-        >
+      {/* Mounted from the start: first click reveals an already-warmed media window. */}
+      <div
+        className={`books-overlay ${showBooks ? "" : "is-idle"}`}
+        style={{ display: showBooks && !opened ? undefined : "none" }}
+        aria-hidden={!showBooks || opened}
+        inert={!showBooks}
+        onClick={() => setShowBooks(false)}
+      >
           <section
             className="books-window"
             role="dialog"
             aria-modal="true"
-            aria-label="UH Books recommendations"
+            aria-labelledby="uh-books-title"
             onClick={(e) => e.stopPropagation()}
           >
-            <header className="books-topbar">
-              <div>
-                <div className="books-eyebrow">A LITTLE SOMETHING TO READ</div>
-                <h2>uh.. books</h2>
-                <p>어쩌다 손이 가는 책 다섯 권.</p>
+            <header className="books-titlebar">
+              <div className="books-titlebar-brand">
+                <span className="books-titlebar-indicator" aria-hidden="true" />
+                <span id="uh-books-title">UH.. BOOKS</span>
+                <span className="books-titlebar-file">/ LITTLE_LIBRARY.EXE · 001</span>
               </div>
               <button
                 type="button"
                 className="books-close"
                 onClick={() => setShowBooks(false)}
                 aria-label="Close books"
-              >
-                ×
-              </button>
+              >×</button>
             </header>
 
-            <div className="books-feature" key={bookIndex}>
-              <div className="books-display">
-                <div className="books-cover-shadow" />
-                <div
-                  className="books-cover"
-                  style={{
-                    background: `linear-gradient(152deg, ${BOOKS[bookIndex].coverStart}, ${BOOKS[bookIndex].coverEnd})`,
-                  }}
-                >
-                  <div className="books-cover-top">UH.. LIBRARY / 00{bookIndex + 1}</div>
-                  <div className="books-cover-motif" aria-hidden="true">{BOOKS[bookIndex].motif}</div>
-                  <div className="books-cover-bottom">
-                    <span>{BOOKS[bookIndex].title}</span>
-                    <small>{BOOKS[bookIndex].author}</small>
-                  </div>
+            <div className="books-editorial-strip">
+              <span>RECOMMENDED READING / YOUR PERSONAL SHELF</span>
+              <span>AN INTERNET ROOM · EST. 2026</span>
+            </div>
+
+            <div className="books-content">
+              <div className="books-intro">
+                <div>
+                  <span className="books-eyebrow">UH.. WORLD PRESENTS / FIVE LITTLE STORIES</span>
+                  <h2>A little <em>library.</em></h2>
+                  <p>어쩌다 손이 가는 책 다섯 권.</p>
                 </div>
-                <p className="books-cover-caption">ILLUSTRATIVE COVER · 실제 표지 아님</p>
+                <div className="books-intro-counter">
+                  <span>THE ROOM&apos;S COLLECTION</span>
+                  <strong>05 <small>/ BOOKS</small></strong>
+                </div>
               </div>
 
-              <div className="books-info">
-                <div className="books-info-topline">
-                  <span>0{bookIndex + 1} / 0{BOOKS.length}</span>
-                  <span>{BOOKS[bookIndex].mood}</span>
+              <div className="books-feature" key={bookIndex}>
+                <div className="books-display-window">
+                  <div className="books-display-window-bar">
+                    <span>BOOK_COVER_0{bookIndex + 1}.IMG</span>
+                    <span>□ ×</span>
+                  </div>
+                  <div className="books-display">
+                    <div className="books-cover-shadow" />
+                    <div className="books-cover books-cover-real">
+                      <img
+                        className="books-cover-photo"
+                        src={BOOKS[bookIndex].cover}
+                        alt={`${BOOKS[bookIndex].title} 실제 출간 표지`}
+                        loading="eager"
+                        decoding="async"
+                        referrerPolicy="no-referrer"
+                        onError={(event) => {
+                          const image = event.currentTarget;
+                          // If a book-cover host denies a direct image request,
+                          // try a second verified bookstore / publisher source.
+                          if (image.dataset.fallback !== "1") {
+                            image.dataset.fallback = "1";
+                            image.src = BOOKS[bookIndex].coverBackup;
+                          } else {
+                            image.style.opacity = "0";
+                          }
+                        }}
+                      />
+                    </div>
+                    <p className="books-cover-caption">ORIGINAL BOOK COVER / 출간된 책의 실제 표지</p>
+                  </div>
                 </div>
-                <h3>{BOOKS[bookIndex].title}</h3>
-                <p className="books-author">{BOOKS[bookIndex].author}</p>
-                <div className="books-rule" />
-                <p className="books-why">“{BOOKS[bookIndex].line}”</p>
-                <p className="books-description">{BOOKS[bookIndex].about}</p>
-                <a
-                  href={BOOKS[bookIndex].url}
-                  className="books-link"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  책 자세히 보기 <span aria-hidden="true">↗</span>
-                </a>
+
+                <div className="books-info">
+                  <div className="books-info-topline">
+                    <span>BOOK FILE 0{bookIndex + 1} / 0{BOOKS.length}</span>
+                    <span>{BOOKS[bookIndex].mood}</span>
+                  </div>
+                  <span className="books-detail-label">NOW READING / SELECTED 0{bookIndex + 1}</span>
+                  <h3>{BOOKS[bookIndex].title}</h3>
+                  <p className="books-author">{BOOKS[bookIndex].author} / {BOOKS[bookIndex].english}</p>
+                  <div className="books-rule" />
+                  <span className="books-detail-label">A NOTE FROM THE ROOM</span>
+                  <p className="books-why">“{BOOKS[bookIndex].line}”</p>
+                  <p className="books-description">{BOOKS[bookIndex].about}</p>
+                  <a
+                    href={BOOKS[bookIndex].url}
+                    className="books-link"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >책 자세히 보기 <span aria-hidden="true">↗</span></a>
+                  <div className="books-info-bottom">UH.. WORLD / THE LITTLE LIBRARY</div>
+                </div>
+              </div>
+
+              <footer className="books-footer">
+                <div className="books-dots" aria-label="Select a book">
+                  {BOOKS.map((book, i) => (
+                    <button
+                      key={book.title}
+                      type="button"
+                      className={bookIndex === i ? "books-dot active" : "books-dot"}
+                      aria-label={`View ${book.title}`}
+                      aria-pressed={bookIndex === i}
+                      onClick={() => setBookIndex(i)}
+                    >{String(i + 1).padStart(2, "0")}</button>
+                  ))}
+                </div>
+                <div className="books-nav">
+                  <button type="button"
+                    onClick={() => setBookIndex(i => (i - 1 + BOOKS.length) % BOOKS.length)}
+                    aria-label="Previous book">←</button>
+                  <span>{String(bookIndex + 1).padStart(2, "0")} / {String(BOOKS.length).padStart(2, "0")}</span>
+                  <button type="button"
+                    onClick={() => setBookIndex(i => (i + 1) % BOOKS.length)}
+                    aria-label="Next book">→</button>
+                </div>
+              </footer>
+            </div>
+          </section>
+        </div>
+
+
+      {/* =====================================
+          UH.. PLANTS — LITTLE GREENHOUSE
+          A fourth MY ROOM popup, visually paired with RADIO / TV / BOOKS.
+          It stays mounted to reduce first-open layout/font work.
+      ===================================== */}
+      <div
+        className={`plants-overlay ${showPlants ? "" : "is-idle"}`}
+        style={{ display: showPlants && !opened ? undefined : "none" }}
+        aria-hidden={!showPlants || opened}
+        inert={!showPlants}
+        onClick={() => setShowPlants(false)}
+      >
+        <section
+          className="plants-window"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="uh-plants-title"
+          onClick={(event) => event.stopPropagation()}
+        >
+          <header className="plants-titlebar">
+            <div className="plants-titlebar-brand">
+              <span className="plants-titlebar-indicator" aria-hidden="true" />
+              <span id="uh-plants-title">UH.. PLANTS</span>
+              <span className="plants-titlebar-file">/ LITTLE_GREENHOUSE.EXE</span>
+            </div>
+            <button type="button" className="plants-close" onClick={() => setShowPlants(false)} aria-label="Close plants">×</button>
+          </header>
+
+          <div className="plants-editorial-strip">
+            <span>THE ROOM&apos;S LITTLE GREENHOUSE</span>
+            <span>BOTANICAL ARCHIVE / 001–003</span>
+          </div>
+
+          <div className="plants-content">
+            <div className="plants-intro">
+              <div>
+                <span className="plants-eyebrow">A LITTLE THING TO GROW / VOL. 001</span>
+                <h2>Some things <em>grow slowly.</em></h2>
+                <p>Three little green friends, each with a different way of growing.</p>
+              </div>
+              <div className="plants-intro-stamp" aria-hidden="true">
+                <span>UH.. GREENHOUSE</span>
+                <strong>03</strong>
+                <span>FRIENDS INSIDE</span>
               </div>
             </div>
 
-            <footer className="books-footer">
-              <div className="books-dots" aria-label="Select a book">
-                {BOOKS.map((book, i) => (
-                  <button
-                    key={book.title}
-                    type="button"
-                    className={bookIndex === i ? "books-dot active" : "books-dot"}
-                    aria-label={`View ${book.title}`}
-                    aria-pressed={bookIndex === i}
-                    onClick={() => setBookIndex(i)}
+            <div className="plants-feature">
+              <div className="plants-photo-window">
+                <div className="plants-photo-window-bar">
+                  <span>PLANT_SCAN_00{plantIndex + 1}.IMG</span>
+                  <span>□ ×</span>
+                </div>
+                <div className="plants-photo-stage">
+                  <img
+                    key={PLANTS[plantIndex].id}
+                    src={PLANTS[plantIndex].photo}
+                    alt={PLANTS[plantIndex].photoAlt}
+                    loading="eager"
+                    decoding="async"
                   />
-                ))}
+                  <div className="plants-photo-scan" aria-hidden="true" />
+                  <span className="plants-photo-counter">FIG. 0{plantIndex + 1} / 0{PLANTS.length}</span>
+                </div>
+                <div className="plants-photo-credit">
+                  <span>BOTANICAL REFERENCE</span>
+                  <a href={PLANTS[plantIndex].creditUrl} target="_blank" rel="noopener noreferrer">
+                    PHOTO: {PLANTS[plantIndex].photographer} / {PLANTS[plantIndex].license} ↗
+                  </a>
+                </div>
               </div>
-              <div className="books-nav">
-                <button
-                  type="button"
-                  onClick={() => setBookIndex(i => (i - 1 + BOOKS.length) % BOOKS.length)}
-                  aria-label="Previous book"
-                >←</button>
-                <span>{String(bookIndex + 1).padStart(2, "0")} / {String(BOOKS.length).padStart(2, "0")}</span>
-                <button
-                  type="button"
-                  onClick={() => setBookIndex(i => (i + 1) % BOOKS.length)}
-                  aria-label="Next book"
-                >→</button>
+
+              <div className="plants-detail">
+                <div className="plants-detail-topline">
+                  <span>PLANT FILE 0{plantIndex + 1} / 0{PLANTS.length}</span>
+                  <span>{PLANTS[plantIndex].nickname}</span>
+                </div>
+                <h3>{PLANTS[plantIndex].english}<span> / {PLANTS[plantIndex].name}</span></h3>
+                <p className="plants-latin">{PLANTS[plantIndex].latin}</p>
+                <div className="plants-rule" />
+                <div className="plants-meaning">
+                  <span>FLOWER MEANING / 꽃말</span>
+                  <strong>{PLANTS[plantIndex].meaning}</strong>
+                  <small>{PLANTS[plantIndex].meaningEn}</small>
+                </div>
+                <div className="plants-quote">
+                  <span>✳ A NOTE FROM THE ROOM</span>
+                  <strong>“{PLANTS[plantIndex].line}”</strong>
+                  <p>{PLANTS[plantIndex].note}</p>
+                </div>
+                <div className="plants-care-heading">HOW TO TAKE CARE OF YOUR FRIEND</div>
+                <div className="plants-care-grid">
+                  <div><span>LIGHT</span><strong>{PLANTS[plantIndex].light}</strong></div>
+                  <div><span>WATER</span><strong>{PLANTS[plantIndex].water}</strong></div>
+                  <div><span>DIFFICULTY</span><strong>{PLANTS[plantIndex].difficulty}</strong></div>
+                </div>
+                <p className="plants-care-tip">TIP / {PLANTS[plantIndex].tip}</p>
               </div>
-            </footer>
-          </section>
-        </div>
-      )}
+            </div>
+
+            <div className="plants-chooser-heading">
+              <span>FIND YOUR LITTLE FRIEND</span>
+              <span>SELECT A PLANT ↘</span>
+            </div>
+            <div className="plants-chooser" role="group" aria-label="Select a plant">
+              {PLANTS.map((plant, index) => (
+                <button
+                  key={plant.id}
+                  type="button"
+                  className={`plants-choice ${plantIndex === index ? "active" : ""}`}
+                  aria-pressed={plantIndex === index}
+                  onClick={() => setPlantIndex(index)}
+                >
+                  <span className="plants-choice-number">0{index + 1}</span>
+                  <span className="plants-choice-label"><strong>{plant.english}</strong><small>{plant.name}</small></span>
+                  <span className="plants-choice-mark" aria-hidden="true">{plantIndex === index ? "●" : "○"}</span>
+                </button>
+              ))}
+            </div>
+
+            <div className="plants-footer">
+              <div className="plants-footer-message">
+                <strong>You don&apos;t have to bloom every day.</strong>
+                <span>꽃말은 지역·자료에 따라 다르게 전해질 수 있어요.</span>
+              </div>
+              <div className="plants-nav">
+                <button type="button" aria-label="Previous plant" onClick={() => setPlantIndex(i => (i - 1 + PLANTS.length) % PLANTS.length)}>←</button>
+                <span>{String(plantIndex + 1).padStart(2, "0")} / {String(PLANTS.length).padStart(2, "0")}</span>
+                <button type="button" aria-label="Next plant" onClick={() => setPlantIndex(i => (i + 1) % PLANTS.length)}>→</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
 
       {/* =====================================
           GLOBAL STYLES
@@ -1949,6 +2523,14 @@ export default function Page() {
         .interactive-hotspot {
           pointer-events: all;
           cursor: url("/radio-cursor.png") 13 2, pointer;
+          /* Avoid the browser's square SVG focus/tap flash on mouse click. */
+          outline: none;
+          -webkit-tap-highlight-color: transparent;
+        }
+        /* Keyboard users still get the existing soft aura via :focus-within. */
+        .interactive-hotspot:focus,
+        .interactive-hotspot:active {
+          outline: none;
         }
 
         /* MY ROOM — soft light from the objects; never draw a rectangular outline. */
@@ -1964,10 +2546,48 @@ export default function Page() {
           opacity: 0.85;
         }
 
+        /* PLANTS — no rectangle, no floating badge, just a tiny living shimmer
+           on the two actual pots on the windowsill. */
+        .room-plants-target .room-hover-aura {
+          opacity: 0;
+          transition: opacity 380ms ease-in-out;
+        }
+        .room-plants-target:hover .room-hover-aura,
+        .room-plants-target:focus-within .room-hover-aura {
+          opacity: .95;
+        }
+        .room-plants-sparkles {
+          opacity: 0;
+          transition: opacity 250ms ease-in-out;
+          mix-blend-mode: screen;
+        }
+        .room-plants-target:hover .room-plants-sparkles,
+        .room-plants-target:focus-within .room-plants-sparkles {
+          opacity: 1;
+        }
+        .plants-sparkle {
+          fill: #f2ffe1;
+          stroke: #f2ffe1;
+          stroke-width: 1.8;
+          stroke-linecap: round;
+          filter: drop-shadow(0 0 4px rgba(233,255,196,.9));
+          transform-box: fill-box;
+          transform-origin: center;
+          animation: roomPlantSparkle 2.5s ease-in-out infinite;
+        }
+        .plants-sparkle-two { animation-delay: -.8s; }
+        .plants-sparkle-three { animation-delay: -1.65s; }
+        .plants-sparkle-four { animation-delay: -.42s; stroke-width: 0; }
+        @keyframes roomPlantSparkle {
+          0%, 100% { opacity: .25; transform: scale(.75); }
+          48% { opacity: 1; transform: scale(1.13); }
+        }
+
         @media (prefers-reduced-motion: reduce) {
-          .room-hover-aura {
+          .room-hover-aura, .room-plants-sparkles {
             transition: none;
           }
+          .plants-sparkle { animation: none; }
         }
 
         .click-area {
@@ -1991,11 +2611,14 @@ export default function Page() {
           height: 100dvh;
           overflow: hidden;
           clip-path: circle(0% at 50% 70%);
-          animation: open 3s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+          visibility: hidden;
           pointer-events: none;
-          z-index: 20;
+          z-index: 30;
         }
-
+        .portal--expanding {
+          visibility: visible;
+          animation: open 3s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
         .portal-main {
           position: absolute;
           inset: 0;
@@ -2006,6 +2629,18 @@ export default function Page() {
           background-position: center top;
           background-repeat: no-repeat;
         }
+        .portal-world-video {
+          position: absolute;
+          inset: 0;
+          width: 100%;
+          height: 100%;
+          display: block;
+          object-fit: cover;
+          object-position: center top;
+          pointer-events: none;
+          transition: none;
+        }
+        .click-area-loading { cursor: progress; }
 
         /* MAIN */
         .main {
@@ -2026,6 +2661,42 @@ export default function Page() {
           position: relative;
           width: 100%;
           line-height: 0;
+        }
+
+        /* Exact same frame as /main.webp; silent 8-second video overlays it. */
+        .world-video {
+          position: absolute;
+          inset: 0;
+          width: 100%;
+          height: 100%;
+          display: block;
+          object-fit: fill;
+          pointer-events: none;
+          z-index: 1;
+        }
+
+        /* V19: Zoom the actual already-playing movie, not a stale still.
+           Fixed positioning prevents layout shifts; original image is used
+           ONLY for layout and hit-area geometry. No extra video decoder. */
+        .world-video.is-traveling {
+          position: fixed;
+          inset: auto;
+          z-index: 116;
+          transform-origin: 0 0;
+          will-change: transform, filter;
+          transition: transform 3550ms cubic-bezier(.18, .62, .31, 1), filter 2450ms ease;
+        }
+        .world-video.is-traveling.is-hoom {
+          transition: transform 3600ms cubic-bezier(.18, .62, .31, 1), filter 2800ms ease;
+        }
+        .world-video.is-traveling.is-hoom.is-moving {
+          filter: blur(2px) saturate(1.12);
+        }
+        .world-video.is-traveling.is-zizi.is-moving {
+          filter: blur(2px) saturate(1.13);
+        }
+        .world-video.is-traveling.is-woom.is-moving {
+          filter: blur(2px) saturate(1.05);
         }
 
         .habitat-life,
@@ -2208,20 +2879,11 @@ export default function Page() {
         .habitat-travel {
           position: fixed;
           inset: 0;
-          z-index: 115;
-          background: #19132c;
+          z-index: 117;
+          /* Keep transparent: live movie zooms immediately underneath. */
+          background: transparent;
           overflow: hidden;
           isolation: isolate;
-        }
-
-        .habitat-travel-image {
-          position: absolute;
-          display: block;
-          max-width: none;
-          object-fit: fill;
-          transform-origin: 0 0;
-          will-change: transform;
-          transition: transform 1550ms cubic-bezier(.22, 1, .36, 1);
         }
 
         .habitat-travel-vignette {
@@ -2276,14 +2938,6 @@ export default function Page() {
            No new assets. ZIZI / WOOM still use their existing animation.
            1) slow move  2) fog occlusion  3) detailed scene revelation
         ===================================================== */
-        .habitat-travel.is-hoom .habitat-travel-image {
-          transition: transform 3600ms cubic-bezier(.18, .62, .31, 1), filter 2800ms ease;
-        }
-
-        .habitat-travel.is-hoom.is-moving .habitat-travel-image {
-          filter: blur(2px) saturate(1.12);
-        }
-
         .habitat-travel.is-hoom .habitat-travel-vignette,
         .habitat-travel.is-hoom .habitat-travel-name {
           display: none;
@@ -2413,24 +3067,6 @@ export default function Page() {
            A slow world-camera approach blends under a full-bleed
            destination image. Haze/light hide the scene switch.
         ===================================================== */
-        .habitat-travel-backfill {
-          position: absolute;
-          inset: -5%;
-          background: url("/main.webp") center top / cover no-repeat;
-          filter: blur(30px) saturate(.9);
-          opacity: .86;
-          transform: scale(1.08);
-        }
-        .habitat-travel.is-zizi .habitat-travel-image,
-        .habitat-travel.is-woom .habitat-travel-image {
-          transition: transform 3550ms cubic-bezier(.18, .62, .31, 1), filter 2450ms ease;
-        }
-        .habitat-travel.is-zizi.is-moving .habitat-travel-image {
-          filter: blur(2px) saturate(1.13);
-        }
-        .habitat-travel.is-woom.is-moving .habitat-travel-image {
-          filter: blur(2px) saturate(1.05);
-        }
         .habitat-travel.is-zizi .habitat-travel-vignette,
         .habitat-travel.is-woom .habitat-travel-vignette,
         .habitat-travel.is-zizi .habitat-travel-name,
@@ -2768,7 +3404,24 @@ export default function Page() {
           max-height: 90%;
         }
 
-        /* RADIO */
+        /* V11 FIRST-CLICK FIX: keep RADIO / TV / BOOKS mounted and warm.
+           Do not use display:none: browsers may postpone image/style requests.
+           CSS makes inactive popups invisible, non-interactive, and unpainted. */
+        .radio-overlay.is-idle,
+        .tv-overlay.is-idle,
+        .books-overlay.is-idle {
+          visibility: hidden;
+          opacity: 0;
+          pointer-events: none;
+          animation: none !important;
+        }
+        .radio-overlay.is-idle .radio-window,
+        .tv-overlay.is-idle .tv-window,
+        .books-overlay.is-idle .books-window {
+          animation: none !important;
+        }
+
+        /* RADIO — UH.. FM V2: chunky desktop window + overlapping CD player */
         .radio-overlay {
           position: fixed;
           inset: 0;
@@ -2776,245 +3429,383 @@ export default function Page() {
           display: flex;
           justify-content: center;
           align-items: center;
-          padding: 20px;
+          padding: 22px;
+          background: rgba(13, 14, 28, .75);
+          backdrop-filter: none;
+          -webkit-backdrop-filter: none;
           box-sizing: border-box;
-          background: rgba(4,7,12,0.78);
-          backdrop-filter: blur(7px);
+          animation: uhRadioEnter .12s ease both;
         }
-
-        .radio-window,
-        .radio-window * {
-          box-sizing: border-box;
-        }
-
+        .radio-window, .radio-window * { box-sizing: border-box; }
         .radio-window {
-          width: 100%;
-          max-width: 420px;
-          max-height: calc(100dvh - 40px);
+          width: min(970px, 100%);
+          max-height: calc(100dvh - 44px);
           overflow-y: auto;
-          padding: 25px;
-          background: #1c222a;
-          border: 1px solid #49525c;
-          box-shadow: 0 25px 80px rgba(0,0,0,0.65);
-          color: #e8e4dc;
-          font-family: Arial, sans-serif;
+          color: #3b3b3b;
+          background: #e7e7e4;
+          border: 3px solid #3a3a3a;
+          outline: 1px solid #b2b2b2;
+          box-shadow: 4px 4px 0 #8f8f8f, 9px 9px 0 rgba(25,25,25,.82), 0 35px 90px rgba(0,0,0,.36);
+          font-family: "Courier New", Courier, monospace;
+          scrollbar-width: thin;
+          animation: uhRadioWindowReveal 140ms ease-out both;
         }
-
-        .radio-header {
+        .radio-window button { font-family: inherit; -webkit-tap-highlight-color: transparent; }
+        .radio-window button:focus:not(:focus-visible) { outline: none; }
+        .radio-window button:focus-visible { outline: 2px solid #333; outline-offset: 2px; }
+        .radio-titlebar {
+          min-height: 39px;
+          padding: 5px 9px 5px 15px;
           display: flex;
+          align-items: center;
           justify-content: space-between;
-          align-items: flex-start;
-          margin-bottom: 22px;
+          background: repeating-linear-gradient(0deg, #e0e0e0 0 3px, #d7d7d7 3px 4px);
+          border-bottom: 3px double #474747;
+          box-shadow: inset 1px 1px 0 #f7f7f7;
+          font-family: "Courier New", monospace;
+          font-weight: 700;
+          font-size: 13px;
+          letter-spacing: .02em;
         }
-
-        .radio-eyebrow {
-          font-size: 9px;
-          letter-spacing: 0.18em;
-          color: #a2acb7;
-          margin-bottom: 5px;
+        .radio-titlebar-brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
+        .radio-titlebar-indicator {
+          width: 9px; height: 9px; background: #ea8a6d;
+          border: 1px solid #5a5a5a; border-radius: 50%; flex-shrink: 0;
         }
-
-        .radio-header h2 {
-          font-weight: 400;
-          font-size: 26px;
-          letter-spacing: -0.04em;
-          margin: 0;
-        }
-
+        .radio-titlebar-file { font-size: 10px; font-weight: 400; opacity: .76; }
         .radio-close {
-          color: #d5d0c7;
-          font-size: 27px;
+          width: 25px; height: 25px; flex-shrink: 0;
+          display: grid; place-items: center;
+          border: 1px solid #595959;
+          box-shadow: inset 1px 1px 0 #fff, 1px 1px 0 #818181;
+          background: #ececec; color: #343434;
+          font-size: 20px; line-height: 1;
           cursor: pointer;
         }
-
-        .radio-cover {
-          aspect-ratio: 1.8;
-          padding: 20px;
-          display: flex;
-          flex-direction: column;
-          justify-content: space-between;
+        .radio-close:hover { background: #f4d0be; }
+        .radio-editorial-strip {
+          display: flex; justify-content: space-between; gap: 12px;
+          padding: 9px 21px; background: #f1f1ee;
+          border-bottom: 1px solid #bbbbbb;
+          font: 10px "Courier New", monospace;
+          letter-spacing: .10em;
+        }
+        .radio-body { display: grid; grid-template-columns: minmax(0, 1.06fr) minmax(0, .94fr); }
+        .radio-left {
+          padding: 22px 26px 25px;
+          min-width: 0;
+          border-right: 1px solid #b7b7b7;
+          background: #e7e7e7;
+        }
+        .radio-hero-topline {
+          display: flex; justify-content: space-between;
+          font: 10px "Courier New", monospace;
+          letter-spacing: .08em; font-weight: 700;
+        }
+        .radio-cd-stage {
+          height: 334px; position: relative;
+          margin-top: 13px; overflow: hidden;
+          border: 1px solid #a6a6a6;
+          background: #d7d7d7;
+          box-shadow: inset 1px 1px 0 #f1f1f1, inset -1px -1px 0 #b1b1b1;
+        }
+        .radio-cd-stage:before {
+          content: ""; position: absolute; inset: 0; opacity: .34;
+          background-image: radial-gradient(#8c8c8c 0.7px, transparent 0.7px);
+          background-size: 5px 5px;
+          pointer-events: none;
+        }
+        /* Deliberately offset second window, just like a late-90s desktop. */
+        .radio-disc-window {
+          position: absolute; top: 18px; left: 39%; width: 59%;
+          height: 291px; z-index: 4;
+          border: 2px solid #515151;
+          background: #e6e6e6;
+          box-shadow: 3px 3px 0 #989898, 7px 7px 0 rgba(72,72,72,.37);
+        }
+        .radio-disc-window-bar {
+          height: 26px; display: flex; align-items: center;
+          justify-content: space-between; gap: 4px;
+          padding: 0 7px; border-bottom: 2px solid #515151;
+          background: #cfcfcf;
+          color: #4c4c4c;
+          font: 700 9px "Courier New", monospace;
+          letter-spacing: .02em;
+          white-space: nowrap;
+        }
+        .radio-disc-window-icon { color: #be785a; padding-right: 4px; }
+        .radio-disc-window-buttons { letter-spacing: .12em; }
+        .radio-disc-surface {
+          height: calc(100% - 26px);
+          display: grid; place-items: center; overflow: hidden;
           background:
-            radial-gradient(
-              circle at 70% 25%,
-              #6c7287,
-              transparent 48%
-            ),
-            linear-gradient(
-              135deg,
-              #343e54,
-              #1d2639 58%,
-              #101820
-            );
+            radial-gradient(circle at 64% 40%, rgba(255,255,255,.76), transparent 72%),
+            repeating-linear-gradient(0deg,#e6e6e6 0 3px,#e1e1e1 3px 4px);
         }
-
-        .radio-cover-small,
-        .radio-cover-bottom {
-          font-size: 9px;
-          letter-spacing: 0.17em;
-          color: #d6d9e3;
+        .radio-disc {
+          position: relative; width: 225px; height: 225px;
+          border-radius: 50%; flex-shrink: 0;
+          /* The art is physically printed on the disc: transparent center hole,
+             true circular edge, subtle metallic foil already composited in the WebP. */
+          background: url("/radio-cd-printed.webp") center / 100% 100% no-repeat;
+          border: 0;
+          filter: drop-shadow(5px 7px 2px rgba(58,58,58,.24));
         }
-
-        .radio-cover-title {
-          font-size: 29px;
-          line-height: 1.2;
-          font-weight: 400;
-          letter-spacing: -0.06em;
+        .radio-disc.is-playing { animation: uhRadioSpin 9s linear infinite; }
+        .radio-disc-groove {
+          position: absolute; inset: 15px; border: 1px solid rgba(255,255,255,.55);
+          border-radius: 50%; box-shadow: 0 0 0 1px rgba(94,94,94,.13) inset;
         }
-
-        .radio-now {
-          margin-top: 22px;
-          display: flex;
-          flex-direction: column;
-          gap: 5px;
+        .radio-disc-center {
+          /* Keep a small spindle sparkle, with the artwork left unobstructed. */
+          position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+          width: 13px; height: 13px; border-radius: 50%;
+          background: radial-gradient(circle at 35% 30%, #fafafa, #c8c8c8 70%, #848484);
+          border: 2px solid rgba(249,249,249,.75);
+          box-shadow: 0 0 0 1px rgba(71,71,71,.22);
+          pointer-events: none;
         }
-
-        .radio-now span {
-          font-size: 10px;
-          color: #9da8b4;
-          letter-spacing: 0.08em;
+        .radio-sleeve {
+          width: 229px; height: 229px; position: absolute;
+          left: 4%; top: 78px; z-index: 2; overflow: hidden;
+          transform: rotate(-1.3deg);
+          display: flex; flex-direction: column;
+          border: 1px solid #8f8f8f;
+          background:
+            radial-gradient(ellipse at 76% 63%, rgba(249,246,204,.8), transparent 46%),
+            linear-gradient(147deg, #c3c3c3 0%, #dbdbd8 57%, #c3c3be 100%);
+          box-shadow: 3px 3px 0 #949494, 8px 8px 0 rgba(62,62,62,.39), inset 2px 2px 0 rgba(255,255,255,.65);
         }
-
-        .radio-now strong {
-          font-weight: 500;
-          font-size: 19px;
-          margin-top: 5px;
+        /* The original collage-like sleeve is restored. The user's painting now
+           lives ONLY on the rotating CD surface, not pasted in the side panel. */
+        .radio-sleeve:after {
+          content: ""; position: absolute; pointer-events: none; inset: 0;
+          background: linear-gradient(125deg, rgba(255,255,255,.23), transparent 42%, rgba(102,102,102,.08));
         }
-
-        .radio-progress {
-          margin-top: 20px;
+        .radio-sleeve-band {
+          font: 700 9px "Courier New", monospace;
+          letter-spacing: .1em; padding: 11px; color: #585858;
+          border-bottom: 1px solid rgba(86,86,86,.22);
         }
-
-        .radio-progress input,
-        .radio-volume input {
-          width: 100%;
-          accent-color: #c6d4e1;
-          cursor: pointer;
+        .radio-sleeve-graphic { height: 96px; position: relative; margin: 6px 0 0; }
+        .radio-graphic-sun {
+          position: absolute; left: 70px; top: 1px;
+          width: 88px; height: 88px; border-radius: 50%;
+          background: #f5dfab; border: 2px solid rgba(131,131,131,.40);
+          box-shadow: 0 0 0 13px rgba(245,225,186,.22), 0 0 0 25px rgba(245,225,186,.12);
         }
-
-        .radio-times {
-          display: flex;
-          justify-content: space-between;
-          font-size: 10px;
-          color: #9da8b4;
-          margin-top: 5px;
+        .radio-graphic-horizon {
+          position: absolute; bottom: 8px; left: -10px; right: -10px;
+          height: 36px; border-top: 2px solid #878787;
+          transform: rotate(-9deg);
+          background: rgba(156,156,156,.30);
+          box-shadow: 0 -10px 0 -8px rgba(124,124,124,.9);
         }
-
-        .radio-controls {
-          display: flex;
-          justify-content: center;
-          align-items: center;
-          gap: 28px;
-          margin-top: 15px;
+        .radio-graphic-mini-star {
+          position: absolute; top: 7px; left: 24px;
+          font-size: 24px; color: #df9269;
         }
-
+        .radio-sleeve-name {
+          position: relative; margin-top: 4px; padding: 0 12px;
+          font-weight: 900; font-size: 26px; letter-spacing: -.04em;
+          color: #535353; line-height: .93;
+        }
+        .radio-sleeve-footer {
+          margin-top: auto; padding: 8px 11px;
+          font: 8px "Courier New", monospace;
+          letter-spacing: .06em; color: #4f4f4f;
+        }
+        .radio-stage-stamp {
+          position: absolute; right: 11px; bottom: 6px; z-index: 4;
+          color: #656565; font: 9px/1.35 "Courier New", monospace;
+          text-align: right;
+        }
+        .radio-now { display: flex; flex-direction: column; gap: 3px; margin-top: 18px; }
+        .radio-kicker {
+          display: flex; align-items: center; gap: 7px;
+          font: 700 10px "Courier New",monospace;
+          letter-spacing: .08em; color: #7a7a7a;
+        }
+        .radio-playing-light { width: 7px; height: 7px; border-radius: 50%; background: #c7c7c7; }
+        .radio-playing-light.on { background: #d98469; box-shadow: 0 0 6px #d98469; }
+        .radio-now strong { font-size: 24px; line-height: 1.25; letter-spacing: -.04em; color: #3f3f3f; }
+        .radio-now > span { color: #6e6e6e; font-size: 13px; }
+        .radio-progress { margin-top: 12px; }
+        .radio-progress input, .radio-volume input { width: 100%; cursor: pointer; accent-color: #828282; }
+        .radio-progress input { height: 11px; }
+        .radio-times { display: flex; justify-content: space-between; font: 10px "Courier New",monospace; color: #767676; }
+        .radio-controls { display: flex; gap: 8px; margin-top: 13px; }
         .radio-controls button {
-          color: #e6e2dc;
-          cursor: pointer;
-          font-size: 13px;
+          border: 1px solid #7a7a7a; min-height: 37px;
+          background: #f2f2ef; color: #4d4d4d;
+          font: 700 13px "Courier New", monospace;
+          box-shadow: inset 1px 1px 0 #fff, 2px 2px 0 #b1b1b1;
+          cursor: pointer; padding: 0 15px;
         }
-
+        .radio-controls button:hover { background: #e8e8e8; }
         .radio-controls .radio-play {
-          width: 52px;
-          height: 52px;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          border-radius: 50%;
-          background: #e5e2d9;
-          color: #1b222a;
-          font-size: 20px;
+          min-width: 126px; background: #e5e5e5; color: #464646;
+          flex: 1; letter-spacing: .05em;
         }
-
-        .radio-volume {
-          display: flex;
-          align-items: center;
-          gap: 16px;
-          margin-top: 21px;
-          font-size: 10px;
-          color: #aeb8c4;
+        .radio-volume { display: flex; align-items: center; gap: 12px; margin-top: 17px; font: 10px "Courier New",monospace; }
+        .radio-volume input { flex: 1; min-width: 0; }
+        .radio-volume span:last-child { width: 36px; text-align: right; }
+        .radio-right {
+          display: flex; flex-direction: column; min-width: 0;
+          padding: 26px 24px 18px;
+          background: #efeeea;
         }
-
-        .radio-volume input {
-          flex: 1;
+        .radio-right-heading > span { font: 700 10px "Courier New",monospace; letter-spacing: .08em; color: #8b8b8b; }
+        .radio-right-heading h2 {
+          margin: 15px 0 8px;
+          font-size: clamp(30px, 3.8vw, 49px);
+          line-height: .95; letter-spacing: -.06em; font-weight: 800;
+          color: #494949;
         }
-
-        .radio-divider {
-          height: 1px;
-          background: #424b55;
-          margin: 25px 0 19px;
+        .radio-right-heading h2 em { font-weight: 400; color: #d5876b; font-family: "Courier New", Courier, monospace; }
+        .radio-right-heading p { margin: 12px 0 25px; font-size: 13px; color: #7e7e7e; }
+        .radio-list-heading {
+          display: flex; justify-content: space-between; gap: 10px;
+          padding: 10px 0; border-top: 2px solid #858585;
+          font: 700 10px "Courier New",monospace; letter-spacing: .04em;
         }
-
-        .radio-list-title {
-          font-size: 10px;
-          letter-spacing: 0.13em;
-          color: #aeb8c4;
-          margin-bottom: 12px;
-        }
-
-        .radio-track-list {
-          display: flex;
-          flex-direction: column;
-        }
-
+        .radio-track-list { display: flex; flex-direction: column; }
         .radio-track {
-          display: flex;
-          align-items: center;
-          width: 100%;
-          text-align: left;
-          padding: 12px 8px;
-          border-bottom: 1px solid #343c46;
-          color: #dadde0;
-          cursor: pointer;
-          gap: 15px;
+          width: 100%; display: flex; align-items: center;
+          gap: 13px; text-align: left;
+          padding: 15px 10px;
+          border-bottom: 1px solid #cbcbcb;
+          background: transparent; color: #575757; cursor: pointer;
+          transition: background .18s ease;
         }
-
-        .radio-track:hover,
-        .radio-track.active {
-          background: #303c4b;
-        }
-
+        .radio-track:hover { background: #e7e7e7; }
+        .radio-track.active { background: #e3e3e3; }
         .radio-track-number {
-          font-size: 11px;
-          color: #9ca9b8;
+          width: 31px; height: 31px; flex-shrink: 0;
+          display: grid; place-items: center;
+          border: 1px solid #a5a5a5;
+          color: #616161; font: 700 12px "Courier New",monospace;
+        }
+        .radio-track.active .radio-track-number { background: #808080; color: #fffef4; }
+        .radio-track-info { display: flex; flex: 1; min-width: 0; flex-direction: column; gap: 4px; }
+        .radio-track-info strong { font-size: 14px; font-weight: 700; color: #4b4b4b; }
+        .radio-track-info small { font-size: 11px; color: #8d8d8d; }
+        .radio-track-icon { font-size: 16px; color: #707070; }
+        .radio-message { margin-top: auto; padding-top: 25px; }
+        .radio-message > span {
+          font: 700 10px "Courier New",monospace;
+          letter-spacing: .06em; color: #cd8b6f;
+        }
+        .radio-message p {
+          max-width: 265px; margin: 9px 0 18px;
+          font: italic 17px/1.35 "Courier New", Courier, monospace;
+          color: #787878;
+        }
+        .radio-error { color: #ab4e4e; font-size: 12px; }
+        .radio-right-bottom {
+          display: flex; justify-content: space-between; gap: 12px;
+          border-top: 1px solid #c9c9c9; padding-top: 9px;
+          font: 9px "Courier New",monospace;
+          color: #949494;
+        }
+        @keyframes uhRadioSpin { to { transform: rotate(360deg); } }
+        @keyframes uhRadioEnter { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes uhRadioWindowReveal {
+          from { opacity: 0; transform: translateY(6px) scale(.995); }
+          to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        @media (max-width: 760px) {
+          .radio-overlay { align-items: center; padding: 9px; }
+          .radio-window { max-height: calc(100dvh - 18px); box-shadow: 3px 4px 0 rgba(13,15,20,.55); }
+          .radio-body { grid-template-columns: 1fr; }
+          .radio-left { border-right: none; border-bottom: 1px solid #b7b7b7; padding: 16px; }
+          .radio-right { padding: 20px 16px; }
+          .radio-cd-stage { height: 288px; }
+          .radio-disc-window { top: 12px; left: 39%; width: 59%; height: 255px; }
+          .radio-disc { width: 190px; height: 190px; }
+          .radio-sleeve { width: 194px; height: 194px; top: 67px; left: 6%; }
+          .radio-sleeve-name { font-size: 22px; }
+          .radio-graphic-sun { left: 57px; width: 70px; height: 70px; }
+          .radio-graphic-horizon { bottom: 18px; }
+          .radio-sleeve-graphic { height: 83px; }
+          .radio-right-heading h2 { font-size: 37px; }
+          .radio-right-heading p { margin-bottom: 16px; }
+          .radio-message { padding-top: 15px; }
+        }
+        @media (max-width: 400px) {
+          .radio-titlebar-file, .radio-editorial-strip span:last-child { display: none; }
+          .radio-cd-stage { height: 254px; }
+          .radio-disc-window { left: 38%; width: 60%; top: 10px; height: 224px; }
+          .radio-sleeve { width: 168px; height: 168px; top: 61px; left: 4%; }
+          .radio-disc { width: 172px; height: 172px; }
+          .radio-sleeve-name { font-size: 19px; }
+          .radio-graphic-sun { width: 60px; height: 60px; left: 53px; }
+          .radio-sleeve-graphic { height: 75px; }
+          .radio-right-bottom { font-size: 8px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .radio-disc.is-playing, .radio-overlay, .radio-window { animation: none !important; }
         }
 
-        .radio-track-info {
-          display: flex;
-          flex-direction: column;
-          gap: 4px;
-          flex: 1;
+        /* RADIO V8 — neutral gray surfaces + darker, denser Handjet print.
+           The colored CD illustration and all player behavior are unchanged. */
+        .radio-window, .radio-window * {
+          font-family: "Handjet", "Courier New", monospace !important;
+          font-variation-settings: "ELSH" 4.5, "ELGR" 1;
+          color: #111111 !important;
+          font-weight: 800;
+          -webkit-text-stroke: .22px currentColor;
         }
-
-        .radio-track-info strong {
-          font-weight: 400;
-          font-size: 13px;
+        .radio-disc, .radio-disc-groove, .radio-disc-center,
+        .radio-graphic-sun, .radio-graphic-horizon, .radio-playing-light {
+          -webkit-text-stroke: 0;
         }
-
-        .radio-track-info small {
-          color: #aab5c0;
-          font-size: 11px;
+        .radio-window {
+          font-size: 17px;
+          letter-spacing: .005em;
         }
-
-        .radio-track-icon {
-          font-size: 11px;
-          color: #d5dfe9;
+        .radio-titlebar { font-size: 18px; font-weight: 900; letter-spacing: .01em; }
+        .radio-titlebar-file { font-size: 13px; opacity: 1; }
+        .radio-editorial-strip, .radio-hero-topline,
+        .radio-disc-window-bar, .radio-sleeve-band, .radio-sleeve-footer,
+        .radio-stage-stamp, .radio-kicker, .radio-times, .radio-volume,
+        .radio-list-heading, .radio-right-heading > span,
+        .radio-message > span, .radio-right-bottom {
+          letter-spacing: .01em;
+          font-weight: 800;
         }
-
-        .radio-error {
-          color: #e5b0aa;
-          font-size: 11px;
-          line-height: 1.6;
+        .radio-editorial-strip { font-size: 14px; }
+        .radio-hero-topline { font-size: 14px; }
+        .radio-disc-window-bar { font-size: 14px; }
+        .radio-right-heading > span { font-size: 14px; }
+        .radio-right-heading h2 {
+          font-size: clamp(35px, 3.75vw, 47px);
+          font-weight: 900;
+          line-height: 1;
+          letter-spacing: -.005em;
         }
-
-        .radio-footer {
-          margin-top: 25px;
-          text-align: center;
-          color: #8794a2;
-          font-size: 9px;
-          letter-spacing: 0.09em;
+        .radio-right-heading h2 em { font-style: normal; font-weight: 800; }
+        .radio-right-heading p { font-size: 16px; }
+        .radio-now strong { font-size: 29px; font-weight: 900; letter-spacing: 0; }
+        .radio-now > span { font-size: 16px; }
+        .radio-kicker { font-size: 14px; }
+        .radio-times, .radio-volume { font-size: 14px; }
+        .radio-track-info strong { font-size: 19px; font-weight: 900; }
+        .radio-track-info small { font-size: 15px; }
+        .radio-track-number { font-size: 16px; }
+        .radio-controls button { font-size: 18px; letter-spacing: 0; }
+        .radio-message p { font-style: normal; font-size: 20px; line-height: 1.12; }
+        .radio-list-heading { font-size: 15px; }
+        .radio-right-bottom { font-size: 13px; }
+        .radio-track.active .radio-track-number { background: #d3d3d3; }
+        @media (max-width: 760px) {
+          .radio-right-heading h2 { font-size: 39px; }
         }
-
-        /* TV */
+        /* ===============================================
+           UH.. TV V9 — THE GRAYSCALE FILM ARCHIVE
+           Matches the radio's Handjet ink, compact desktop
+           chrome, and neutral-gray palette. Movie art stays in color.
+        =============================================== */
         .tv-overlay {
           position: fixed;
           inset: 0;
@@ -3022,357 +3813,871 @@ export default function Page() {
           display: flex;
           align-items: center;
           justify-content: center;
-          padding: 20px;
-          background: rgba(3,7,12,0.83);
-          backdrop-filter: blur(7px);
+          padding: 22px;
           box-sizing: border-box;
+          background: rgba(13, 14, 28, .75);
+          backdrop-filter: none;
+          -webkit-backdrop-filter: none;
+          animation: uhRadioEnter .12s ease both;
         }
-
-        .tv-window,
-        .tv-window * {
-          box-sizing: border-box;
-        }
-
+        .tv-window, .tv-window * { box-sizing: border-box; }
         .tv-window {
-          width: min(940px, 100%);
-          max-height: calc(100dvh - 40px);
+          width: min(970px, 100%);
+          max-height: calc(100dvh - 44px);
           overflow-y: auto;
-          padding: 24px;
-          color: #e5e5de;
-          font-family: Arial, sans-serif;
-          background: #1a2025;
-          border: 2px solid #4e5558;
-          border-radius: 15px;
-          box-shadow:
-            0 30px 100px rgba(0,0,0,0.75),
-            inset 0 1px 0 rgba(255,255,255,0.08);
+          scrollbar-width: thin;
+          color: #111;
+          background: #e7e7e4;
+          border: 3px solid #3a3a3a;
+          outline: 1px solid #b2b2b2;
+          box-shadow: 4px 4px 0 #8f8f8f, 9px 9px 0 rgba(25,25,25,.82), 0 35px 90px rgba(0,0,0,.36);
+          font-family: "Handjet", "Courier New", monospace;
+          font-variation-settings: "ELSH" 4.5, "ELGR" 1;
+          font-weight: 800;
+          -webkit-text-stroke: .18px currentColor;
+          animation: uhRadioWindowReveal 140ms ease-out both;
         }
-
-        .tv-topbar {
+        .tv-window button {
+          font-family: inherit;
+          -webkit-tap-highlight-color: transparent;
+        }
+        .tv-window button:focus:not(:focus-visible) { outline: none; }
+        .tv-window button:focus-visible { outline: 2px solid #333; outline-offset: 2px; }
+        .tv-titlebar {
+          min-height: 39px;
+          padding: 5px 9px 5px 15px;
           display: flex;
           justify-content: space-between;
-          align-items: flex-start;
-          padding: 0 5px 20px;
-        }
-
-        .tv-kicker {
-          font-size: 10px;
-          letter-spacing: 0.15em;
-          color: #a6b6c0;
-          margin-bottom: 7px;
-        }
-
-        .tv-topbar h2 {
-          font-size: 32px;
-          letter-spacing: -0.05em;
-          font-weight: 400;
-          margin: 0;
-        }
-
-        .tv-topbar p {
-          margin: 8px 0 0;
-          font-size: 13px;
-          color: #b2b9bc;
-        }
-
-        .tv-close {
-          font-size: 30px;
+          align-items: center;
+          gap: 12px;
+          background: repeating-linear-gradient(0deg, #e0e0e0 0 3px, #d7d7d7 3px 4px);
+          border-bottom: 3px double #474747;
+          box-shadow: inset 1px 1px 0 #f7f7f7;
+          font-size: 18px;
+          font-weight: 900;
           line-height: 1;
-          color: #d5d6d0;
-          cursor: pointer;
-          padding: 0 6px;
         }
-
-        .tv-screen {
-          background: #10171d;
-          border: 7px solid #353c41;
-          border-radius: 24px;
-          padding: 22px 22px 12px;
-          box-shadow:
-            inset 0 5px 24px rgba(0,0,0,0.5);
+        .tv-titlebar-brand { display: flex; align-items: center; min-width: 0; gap: 8px; }
+        .tv-titlebar-indicator {
+          width: 9px;
+          height: 9px;
+          flex-shrink: 0;
+          background: #808080;
+          border: 1px solid #555;
+          border-radius: 50%;
         }
-
-        .tv-screen-label {
-          margin-bottom: 17px;
-          text-align: center;
-          font-size: 10px;
-          letter-spacing: 0.18em;
-          color: #aab6b8;
-        }
-
-        .movie-grid {
+        .tv-titlebar-file { font-size: 13px; font-weight: 800; }
+        .tv-close {
           display: grid;
-          grid-template-columns: repeat(3, minmax(0,1fr));
-          gap: 22px;
+          place-items: center;
+          width: 25px;
+          height: 25px;
+          flex-shrink: 0;
+          border: 1px solid #595959;
+          box-shadow: inset 1px 1px 0 #fff, 1px 1px 0 #818181;
+          background: #ececec;
+          color: #111;
+          font-size: 25px;
+          line-height: 1;
+          cursor: pointer;
         }
-
-        .movie-card {
-          min-width: 0;
-        }
-
-        .movie-poster-frame {
-          width: 100%;
-          aspect-ratio: 2 / 3;
-          overflow: hidden;
-          background: #27333b;
-          border: 1px solid #46515a;
-          box-shadow: 0 8px 25px rgba(0,0,0,0.25);
-        }
-
-        .movie-poster-frame img {
-          width: 100%;
-          height: 100%;
-          display: block;
-          object-fit: cover;
-        }
-
-        .movie-number {
-          margin-top: 12px;
-          font-size: 10px;
-          color: #8ea6ae;
-          letter-spacing: 0.1em;
-        }
-
-        .movie-card h3 {
-          font-size: 19px;
-          font-weight: 400;
-          letter-spacing: -0.02em;
-          margin: 6px 0 3px;
-        }
-
-        .movie-subtitle {
-          font-size: 11px;
-          color: #9daeb6;
-        }
-
-        .movie-card p {
-          font-size: 12px;
-          line-height: 1.6;
-          color: #c4cbc8;
-          margin: 11px 0 0;
-          word-break: keep-all;
-        }
-
-        .tv-screen-footer {
-          text-align: right;
-          margin-top: 19px;
-          font-size: 9px;
-          letter-spacing: 0.14em;
-          color: #778e97;
-        }
-
-        .tv-bottom {
+        .tv-close:hover { background: #d1d1d1; }
+        .tv-editorial-strip {
           display: flex;
           justify-content: space-between;
-          margin-top: 16px;
-          padding: 0 6px;
-          font-size: 9px;
-          letter-spacing: 0.14em;
-          color: #8e989b;
+          gap: 10px;
+          padding: 9px 21px;
+          background: #f1f1ee;
+          border-bottom: 1px solid #bbb;
+          font-size: 14px;
+          font-weight: 800;
+          letter-spacing: .012em;
         }
-
-        .tv-bottom span:last-child {
-          color: #a1c8b9;
+        .tv-content { padding: 23px 24px 15px; background: #e9e9e6; }
+        .tv-intro {
+          display: flex;
+          justify-content: space-between;
+          align-items: flex-end;
+          gap: 24px;
+          padding-bottom: 23px;
         }
-
-        /* =====================================
-           UH.. BOOKS — window inside MY ROOM
-        ===================================== */
-        .books-overlay {
-          position: fixed;
-          inset: 0;
-          z-index: 220;
+        .tv-eyebrow { font-size: 14px; font-weight: 800; letter-spacing: .018em; }
+        .tv-intro h2 {
+          margin: 7px 0 6px;
+          font-size: clamp(34px, 4.4vw, 54px);
+          font-weight: 900;
+          line-height: .98;
+          letter-spacing: -.015em;
+        }
+        .tv-intro h2 em { font-style: normal; font-weight: 800; }
+        .tv-intro p {
+          margin: 7px 0 0;
+          font-family: "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+          font-size: 12px;
+          font-weight: 500;
+          letter-spacing: -.025em;
+          -webkit-text-stroke: 0;
+        }
+        .tv-intro-counter {
+          display: flex;
+          flex-direction: column;
+          align-items: flex-end;
+          gap: 2px;
+          padding-bottom: 1px;
+          white-space: nowrap;
+        }
+        .tv-intro-counter > span { font-size: 14px; }
+        .tv-intro-counter strong { font-size: 37px; font-weight: 900; line-height: .92; }
+        .tv-intro-counter small { font-size: 15px; }
+        .tv-movie-browser {
+          display: grid;
+          grid-template-columns: minmax(0, 1.06fr) minmax(0, .94fr);
+          gap: 15px;
+          align-items: stretch;
+        }
+        .tv-feature, .tv-side-films {
+          min-width: 0;
+          border: 1px solid #969696;
+          background: #f1f1ee;
+          box-shadow: inset 1px 1px 0 #fff, 2px 2px 0 #bdbdbd;
+        }
+        .tv-panel-title {
           display: flex;
           align-items: center;
-          justify-content: center;
-          padding: 22px;
-          background: rgba(8, 10, 20, 0.76);
-          backdrop-filter: blur(9px);
-          -webkit-backdrop-filter: blur(9px);
-          box-sizing: border-box;
+          justify-content: space-between;
+          gap: 8px;
+          min-height: 29px;
+          padding: 5px 10px;
+          background: repeating-linear-gradient(0deg, #d7d7d7 0 3px, #cecece 3px 4px);
+          border-bottom: 2px solid #777;
+          font-size: 14px;
+          font-weight: 900;
+          line-height: 1;
+        }
+        .tv-feature-body {
+          min-height: 383px;
+          display: flex;
+          gap: 16px;
+          padding: 15px;
+        }
+        .tv-feature-poster-shell {
+          align-self: flex-start;
+          width: 55%;
+          flex-shrink: 0;
+          border: 1px solid #818181;
+          background: #cdcdcd;
+          box-shadow: 3px 3px 0 #a1a1a1;
+        }
+        .tv-poster-filebar {
+          min-height: 24px;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 4px;
+          padding: 3px 7px;
+          background: #cecece;
+          border-bottom: 1px solid #818181;
+          font-size: 12px;
+          line-height: 1.1;
+        }
+        .tv-feature-poster { aspect-ratio: 2 / 3; overflow: hidden; background: #c7c7c7; }
+        .tv-feature-poster img, .tv-mini-poster-shell img {
+          width: 100%; height: 100%; display: block; object-fit: cover;
+        }
+        .tv-feature-details {
+          display: flex;
+          flex-direction: column;
+          min-width: 0;
+          flex: 1;
+          padding-top: 13px;
+        }
+        .tv-film-index { font-size: 14px; line-height: 1.1; }
+        .tv-feature-details h3 {
+          margin: 16px 0 5px;
+          font-size: clamp(28px, 3vw, 39px);
+          line-height: .94;
+          font-weight: 900;
+          letter-spacing: -.015em;
+          overflow-wrap: break-word;
+        }
+        .tv-film-meta {
+          display: block;
+          font-family: "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+          font-size: 12px;
+          font-weight: 500;
+          line-height: 1.6;
+          letter-spacing: -.025em;
+          -webkit-text-stroke: 0;
+        }
+        .tv-film-divider { width: 100%; height: 2px; margin: 16px 0 13px; background: #888; }
+        .tv-note-label { font-size: 13px; line-height: 1.2; }
+        .tv-feature-details p, .tv-mini-details p {
+          margin: 9px 0 0;
+          font-family: "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+          font-weight: 500;
+          font-size: 12px;
+          line-height: 1.85;
+          word-break: keep-all;
+          -webkit-text-stroke: 0;
+        }
+        .tv-film-signature { margin-top: auto; padding-top: 16px; font-size: 12px; line-height: 1.3; }
+        .tv-side-films { display: flex; flex-direction: column; }
+        .tv-mini-film {
+          display: flex;
+          flex: 1 1 0;
+          align-items: stretch;
+          gap: 14px;
+          min-width: 0;
+          padding: 13px;
+          background: #eeeeeb;
+        }
+        .tv-mini-film + .tv-mini-film {
+          border-top: 1px solid #bcbcbc;
+          background: #e1e1de;
+        }
+        .tv-mini-poster-shell {
+          position: relative;
+          width: 35%;
+          max-width: 132px;
+          min-width: 102px;
+          flex-shrink: 0;
+          aspect-ratio: 2 / 3;
+          background: #d2d2d2;
+          border: 1px solid #868686;
+          box-shadow: 2px 2px 0 #b7b7b7;
+          align-self: flex-start;
+        }
+        .tv-mini-poster-index {
+          position: absolute;
+          left: 0;
+          bottom: 0;
+          z-index: 1;
+          padding: 1px 6px;
+          border-right: 1px solid #444;
+          border-top: 1px solid #444;
+          background: #eaeae7;
+          font-size: 16px;
+          font-weight: 900;
+        }
+        .tv-mini-details { min-width: 0; flex: 1; padding-top: 6px; }
+        .tv-mini-details h3 {
+          margin: 8px 0 6px;
+          font-size: clamp(24px, 2.6vw, 31px);
+          font-weight: 900;
+          line-height: .95;
+          overflow-wrap: break-word;
+        }
+        .tv-mini-details .tv-film-divider { margin: 11px 0 9px; height: 1px; background: #aaa; }
+        .tv-mini-details p { margin-top: 0; }
+        .tv-footerbar {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          flex-wrap: wrap;
+          gap: 8px;
+          padding: 12px 3px 0;
+          font-size: 13px;
+          letter-spacing: .012em;
+        }
+        .tv-footerbar > span:last-child { display: flex; align-items: center; gap: 8px; }
+        .tv-status-dot { display: inline-block; width: 7px; height: 7px; background: #858585; border: 1px solid #555; }
+        @media (max-width: 860px) {
+          .tv-content { padding: 20px 18px 14px; }
+          .tv-feature-body { gap: 11px; padding: 12px; }
+          .tv-feature-details h3 { font-size: 29px; }
+          .tv-mini-film { gap: 10px; padding: 10px; }
+          .tv-mini-poster-shell { min-width: 85px; width: 37%; }
+          .tv-mini-details h3 { font-size: 25px; }
+          .tv-mini-details p, .tv-feature-details p { font-size: 11px; }
+        }
+        @media (max-width: 700px) {
+          .tv-overlay { padding: 9px; }
+          .tv-window { max-height: calc(100dvh - 18px); box-shadow: 3px 4px 0 rgba(13,15,20,.55); }
+          .tv-content { padding: 16px 13px 13px; }
+          .tv-intro { gap: 9px; padding-bottom: 16px; }
+          .tv-intro h2 { font-size: 38px; }
+          .tv-intro-counter strong { font-size: 29px; }
+          .tv-movie-browser { grid-template-columns: 1fr; gap: 12px; }
+          .tv-feature-body { min-height: 0; }
+          .tv-feature-poster-shell { width: min(45%, 225px); }
+          .tv-feature-details { padding-top: 3px; }
+          .tv-feature-details h3 { font-size: 32px; }
+          .tv-mini-film { gap: 17px; padding: 12px; }
+          .tv-mini-poster-shell { width: 28%; min-width: 90px; }
+          .tv-mini-details h3 { font-size: 29px; }
+          .tv-mini-details p { font-size: 12px; }
+        }
+        @media (max-width: 440px) {
+          .tv-titlebar-file, .tv-editorial-strip > span:last-child { display: none; }
+          .tv-editorial-strip { padding: 8px 12px; }
+          .tv-intro { align-items: flex-start; }
+          .tv-intro h2 { font-size: 34px; }
+          .tv-intro-counter { align-items: flex-end; }
+          .tv-intro-counter > span { font-size: 12px; white-space: normal; text-align: right; }
+          .tv-intro-counter strong { font-size: 27px; }
+          .tv-feature-body { gap: 10px; padding: 10px; }
+          .tv-feature-poster-shell { width: 45%; }
+          .tv-feature-details h3 { margin-top: 8px; font-size: 28px; }
+          .tv-film-divider { margin: 11px 0; }
+          .tv-note-label { font-size: 12px; }
+          .tv-feature-details p { line-height: 1.7; }
+          .tv-film-signature { display: none; }
+          .tv-mini-film { gap: 10px; }
+          .tv-mini-poster-shell { width: 32%; min-width: 85px; }
+          .tv-mini-details h3 { font-size: 26px; }
+          .tv-footerbar { font-size: 12px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .tv-overlay, .tv-window { animation: none !important; }
+        }
+
+        /* ===============================================
+           UH.. BOOKS V10 — THE LITTLE GRAYSCALE LIBRARY
+           Printed-book colors are preserved within the covers.
+           Everything else uses FM/TV's neutral desktop palette.
+        =============================================== */
+        .books-overlay {
+          position: fixed; inset: 0; z-index: 220;
+          display: flex; align-items: center; justify-content: center;
+          padding: 22px; box-sizing: border-box;
+          background: rgba(13,14,28,.80);
+          /* Full-viewport backdrop blurs were causing click-time repaint lag. */
+          backdrop-filter: none; -webkit-backdrop-filter: none;
+          animation: uhRadioEnter 120ms ease both;
         }
         .books-window, .books-window * { box-sizing: border-box; }
         .books-window {
-          width: min(870px, 100%);
-          max-height: calc(100dvh - 44px);
-          overflow-y: auto;
-          border: 1px solid rgba(228, 217, 205, 0.38);
-          border-radius: 11px;
-          background: #232a2e;
-          color: #f6f0e7;
-          box-shadow: 0 26px 94px rgba(0,0,0,0.53);
-          padding: clamp(20px, 4vw, 38px);
-          font-family: Arial, sans-serif;
+          width: min(970px,100%);
+          max-height: calc(100dvh - 44px); overflow-y: auto;
+          scrollbar-width: thin;
+          background: #e7e7e4; color: #111;
+          border: 3px solid #3a3a3a;
+          outline: 1px solid #b2b2b2;
+          box-shadow: 4px 4px 0 #8f8f8f, 9px 9px 0 rgba(25,25,25,.82), 0 26px 70px rgba(0,0,0,.25);
+          font-family: "Handjet", "Courier New", monospace;
+          font-variation-settings: "ELSH" 4.5, "ELGR" 1;
+          font-weight: 800; -webkit-text-stroke: .18px currentColor;
+          animation: uhRadioWindowReveal 140ms ease-out both;
         }
         .books-window button, .books-window a { cursor: pointer; }
-        .books-topbar {
-          display: flex;
-          justify-content: space-between;
-          align-items: start;
-          gap: 16px;
-          padding-bottom: 21px;
-          border-bottom: 1px solid rgba(255,255,255,0.18);
+        .books-window button { font-family: inherit; -webkit-tap-highlight-color: transparent; }
+        .books-window button:focus:not(:focus-visible) { outline: none; }
+        .books-window button:focus-visible, .books-window a:focus-visible { outline: 2px solid #222; outline-offset: 2px; }
+        .books-titlebar {
+          min-height: 39px; padding: 5px 9px 5px 15px;
+          display: flex; align-items: center; justify-content: space-between; gap: 12px;
+          background: repeating-linear-gradient(0deg, #e0e0e0 0 3px, #d7d7d7 3px 4px);
+          border-bottom: 3px double #474747; box-shadow: inset 1px 1px 0 #f7f7f7;
+          font-size: 18px; font-weight: 900; line-height: 1;
         }
-        .books-eyebrow {
-          color: #a6b1ae;
-          font-size: 10px;
-          letter-spacing: 0.21em;
+        .books-titlebar-brand { display: flex; gap: 8px; align-items: center; min-width: 0; }
+        .books-titlebar-indicator {
+          width: 9px; height: 9px; flex-shrink: 0;
+          background: #808080; border: 1px solid #555; border-radius: 50%;
         }
-        .books-topbar h2 {
-          font-size: clamp(26px, 4.3vw, 39px);
-          font-weight: 400;
-          letter-spacing: -0.055em;
-          margin: 7px 0 7px;
-        }
-        .books-topbar p {
-          margin: 0;
-          font-size: 12px;
-          color: #b6bcbc;
-        }
+        .books-titlebar-file { font-size: 13px; font-weight: 800; }
         .books-close {
-          color: #f7f0e9;
-          font-size: 30px;
-          line-height: 1;
-          padding: 1px 6px;
-          opacity: 0.82;
+          display: grid; place-items: center;
+          width: 25px; height: 25px; flex-shrink: 0;
+          border: 1px solid #595959;
+          box-shadow: inset 1px 1px 0 #fff, 1px 1px 0 #818181;
+          background: #ececec; color: #111;
+          font-size: 25px; line-height: 1;
         }
-        .books-close:hover { opacity: 1; }
+        .books-close:hover { background: #d1d1d1; }
+        .books-editorial-strip {
+          display: flex; justify-content: space-between; gap: 10px;
+          padding: 9px 21px; border-bottom: 1px solid #bbb;
+          background: #f1f1ee; font-size: 14px; font-weight: 800;
+        }
+        .books-content { padding: 23px 24px 17px; background: #e9e9e6; }
+        .books-intro { display: flex; justify-content: space-between; align-items: flex-end; gap: 22px; padding-bottom: 23px; }
+        .books-eyebrow { font-size: 14px; line-height: 1.2; font-weight: 800; }
+        .books-intro h2 {
+          margin: 7px 0 6px;
+          font-size: clamp(34px,4.4vw,54px); font-weight: 900;
+          line-height: .98; letter-spacing: -.015em;
+        }
+        .books-intro h2 em { font-style: normal; font-weight: 800; }
+        .books-intro p {
+          margin: 7px 0 0;
+          font-family: "Malgun Gothic","Apple SD Gothic Neo",sans-serif;
+          font-size: 12px; font-weight: 500; -webkit-text-stroke: 0;
+        }
+        .books-intro-counter { display: flex; flex-direction: column; align-items: flex-end; white-space: nowrap; }
+        .books-intro-counter span { font-size: 14px; }
+        .books-intro-counter strong { font-size: 37px; line-height: .92; font-weight: 900; }
+        .books-intro-counter small { font-size: 15px; }
         .books-feature {
-          display: grid;
-          grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
-          align-items: center;
-          gap: clamp(22px, 6vw, 60px);
-          padding: clamp(22px, 4vw, 38px) 0;
-          animation: booksPageIn 260ms ease both;
+          display: grid; grid-template-columns: minmax(0,.93fr) minmax(0,1.07fr);
+          gap: 15px; align-items: stretch;
+          animation: booksPageIn 120ms ease both;
         }
-        @keyframes booksPageIn {
-          from { opacity: 0; transform: translateY(5px); }
-          to { opacity: 1; transform: translateY(0); }
+        @keyframes booksPageIn { from {opacity:.7;} to {opacity:1;} }
+        .books-display-window, .books-info {
+          min-width: 0; border: 1px solid #969696;
+          background: #f1f1ee; box-shadow: inset 1px 1px 0 #fff, 2px 2px 0 #bdbdbd;
         }
-        .books-display { position: relative; display: flex; flex-direction: column; align-items: center; }
+        .books-display-window { display: flex; flex-direction: column; }
+        .books-display-window-bar {
+          display: flex; justify-content: space-between; align-items: center; gap: 8px;
+          min-height: 29px; padding: 5px 10px;
+          background: repeating-linear-gradient(0deg,#d7d7d7 0 3px,#cecece 3px 4px);
+          border-bottom: 2px solid #777;
+          font-size: 14px; font-weight: 900;
+        }
+        .books-display {
+          position: relative; display: flex; flex-direction: column;
+          align-items: center; justify-content: center; flex: 1;
+          min-height: 370px; padding: 20px;
+          background: repeating-linear-gradient(0deg, #e7e7e7 0 3px, #e2e2e2 3px 4px);
+          overflow: hidden;
+        }
         .books-cover-shadow {
-          position: absolute;
-          bottom: 27px;
-          width: 72%;
-          height: 20px;
-          filter: blur(11px);
-          background: rgba(0,0,0,0.45);
-          border-radius: 50%;
+          position: absolute; bottom: 43px; width: 55%; height: 17px;
+          background: rgba(30,30,30,.27); filter: blur(8px); border-radius: 50%;
         }
         .books-cover {
-          width: min(252px, 100%);
-          aspect-ratio: 0.71;
-          position: relative;
-          display: flex;
-          flex-direction: column;
+          position: relative; z-index: 1; display: flex; flex-direction: column;
           justify-content: space-between;
-          isolation: isolate;
-          padding: clamp(16px, 2.8vw, 24px);
-          overflow: hidden;
-          box-shadow: inset 7px 0 8px rgba(0,0,0,0.24), inset -2px 0 1px rgba(255,255,255,0.12), 14px 22px 30px rgba(0,0,0,0.3);
-          border-radius: 2px 6px 6px 2px;
-          transform: perspective(950px) rotateY(-7deg) rotateZ(-1deg);
+          width: min(228px,85%); aspect-ratio: .71;
+          padding: 20px; overflow: hidden;
+          box-shadow: inset 6px 0 7px rgba(0,0,0,.2), inset -1px 0 1px rgba(255,255,255,.16), 8px 12px 0 rgba(60,60,60,.18);
+          transform: perspective(950px) rotateY(-5deg) rotateZ(-1deg);
         }
         .books-cover:before {
-          content: "";
-          position: absolute;
+          content: ""; position: absolute;
           left: 6%; right: 4%; top: 13%; bottom: 17%;
-          border: 1px solid rgba(255,255,255,0.26);
-          border-radius: 100% 100% 2px 2px;
-          pointer-events: none;
+          border: 1px solid rgba(255,255,255,.26);
+          border-radius: 100% 100% 2px 2px; pointer-events: none;
         }
-        .books-cover-top { color: rgba(255,255,255,0.7); font-size: 9px; letter-spacing: 0.17em; }
+        .books-cover-top {
+          color: rgba(255,255,255,.91); font-size: 13px;
+          letter-spacing: .025em;
+        }
         .books-cover-motif {
-          align-self: center;
-          color: rgba(255,255,255,0.8);
-          font-size: clamp(65px, 12vw, 100px);
-          line-height: 1;
-          text-shadow: 0 0 35px rgba(255,255,255,0.23);
+          align-self: center; color: rgba(255,255,255,.91);
+          font-family: Arial, sans-serif;
+          font-size: clamp(64px,8vw,98px); line-height: 1;
+          text-shadow: 0 0 28px rgba(255,255,255,.12);
+          -webkit-text-stroke: 0;
         }
-        .books-cover-bottom { display: flex; flex-direction: column; gap: 10px; }
-        .books-cover-bottom span {
-          font-size: clamp(14px, 2.2vw, 20px);
-          line-height: 1.3;
-          font-weight: 600;
-          letter-spacing: -0.045em;
-          word-break: keep-all;
+        .books-cover-bottom { display: flex; flex-direction: column; gap: 8px; }
+        .books-cover-bottom span, .books-cover-bottom small {
+          color: #fff;
+          font-family: "Malgun Gothic","Apple SD Gothic Neo",sans-serif;
+          font-weight: 700; -webkit-text-stroke: 0;
+          text-shadow: 0 1px 2px rgba(0,0,0,.26);
         }
-        .books-cover-bottom small { font-size: 10px; color: rgba(255,255,255,0.83); }
+        .books-cover-bottom span { font-size: clamp(14px,2vw,19px); line-height: 1.3; word-break: keep-all; }
+        .books-cover-bottom small { font-size: 10px; font-weight: 500; }
         .books-cover-caption {
-          font-size: 9px; letter-spacing: 0.06em; color: #8c9698;
-          text-align: center; margin: 20px 0 0;
+          z-index: 1; font-size: 12px; font-weight: 800;
+          text-align: center; margin: 15px 0 0;
+          font-family: "Malgun Gothic","Apple SD Gothic Neo",sans-serif;
+          -webkit-text-stroke: 0;
         }
-        .books-info { min-width: 0; }
+        .books-info { display: flex; flex-direction: column; padding: 14px 18px 17px; }
         .books-info-topline {
-          display: flex; gap: 15px; justify-content: space-between; flex-wrap: wrap;
-          color: #c5c9c4;
-          font-size: 9px; letter-spacing: 0.13em;
+          display: flex; align-items: flex-start; justify-content: space-between;
+          gap: 12px; flex-wrap: wrap; padding-bottom: 12px;
+          border-bottom: 2px solid #888; font-size: 14px; font-weight: 800;
         }
+        .books-detail-label { display: block; margin-top: 18px; font-size: 13px; }
         .books-info h3 {
-          font-weight: 400;
-          font-size: clamp(23px, 3.3vw, 36px);
-          line-height: 1.32;
-          word-break: keep-all;
-          letter-spacing: -0.04em;
-          margin: 20px 0 8px;
+          margin: 8px 0 5px; font-weight: 900;
+          font-size: clamp(27px,3.3vw,40px); line-height: 1.15;
+          font-family: "Malgun Gothic","Apple SD Gothic Neo",sans-serif;
+          letter-spacing: -.04em; word-break: keep-all;
+          -webkit-text-stroke: 0;
         }
-        .books-author { font-size: 12px; color: #b7bec0; margin: 0; }
-        .books-rule { width: 100%; height: 1px; background: rgba(255,255,255,0.19); margin: 24px 0 20px; }
+        .books-author {
+          margin: 0; font-family: "Malgun Gothic","Apple SD Gothic Neo",sans-serif;
+          font-size: 12px; font-weight: 500; line-height: 1.5;
+          -webkit-text-stroke: 0;
+        }
+        .books-rule { height: 1px; width: 100%; margin: 16px 0 0; background: #a5a5a5; }
         .books-why {
-          font-size: clamp(16px, 2.1vw, 20px); line-height: 1.65;
-          color: #ebe5d8; letter-spacing: -0.03em;
-          word-break: keep-all;
-          margin: 0 0 20px;
+          margin: 7px 0 13px; font-family: "Malgun Gothic","Apple SD Gothic Neo",sans-serif;
+          font-weight: 700; font-size: 15px; line-height: 1.65;
+          letter-spacing: -.025em; word-break: keep-all; -webkit-text-stroke: 0;
         }
         .books-description {
-          color: #b5bec0;
-          font-size: 12px;
-          line-height: 1.95;
-          word-break: keep-all;
-          margin: 0 0 23px;
+          margin: 0 0 17px; font-family: "Malgun Gothic","Apple SD Gothic Neo",sans-serif;
+          font-weight: 500; font-size: 12px; line-height: 1.85;
+          word-break: keep-all; -webkit-text-stroke: 0;
         }
         .books-link {
-          display: inline-flex;
-          gap: 15px;
-          align-items: center;
-          text-decoration: none;
-          border-bottom: 1px solid rgba(255,255,255,0.5);
-          padding: 0 0 6px;
-          font-size: 11px;
-          color: #f6f3ea;
-          letter-spacing: 0.03em;
+          display: inline-flex; align-self: flex-start; align-items: center;
+          gap: 14px; padding: 7px 12px;
+          color: #111; background: #dfdfdf;
+          border: 1px solid #777; box-shadow: inset 1px 1px 0 #fff, 2px 2px 0 #b5b5b5;
+          font-family: "Malgun Gothic","Apple SD Gothic Neo",sans-serif;
+          font-weight: 700; font-size: 12px; text-decoration: none;
+          -webkit-text-stroke: 0;
         }
-        .books-link:hover { color: #f2d8b3; border-color: #f2d8b3; }
+        .books-link:hover { background: #cacaca; }
+        .books-info-bottom {
+          margin-top: auto; padding-top: 18px;
+          font-size: 13px; line-height: 1.2;
+        }
         .books-footer {
-          border-top: 1px solid rgba(255,255,255,0.17);
           display: flex; justify-content: space-between; align-items: center;
-          gap: 16px; padding-top: 21px;
+          flex-wrap: wrap; gap: 12px;
+          padding: 15px 4px 0;
         }
-        .books-dots { display: flex; gap: 9px; align-items: center; }
+        .books-dots { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; }
         .books-dot {
-          width: 6px; height: 6px; border-radius: 50%;
-          background: #68777b; transition: all 200ms ease;
+          min-width: 34px; height: 31px; display: grid; place-items: center;
+          background: #e0e0e0; border: 1px solid #8b8b8b;
+          box-shadow: inset 1px 1px 0 #fff, 2px 2px 0 #c0c0c0;
+          color: #151515; font-size: 16px; font-weight: 900;
         }
-        .books-dot.active { width: 19px; background: #e1dfd6; border-radius: 10px; }
-        .books-nav { display: flex; align-items: center; gap: 17px; }
-        .books-nav button { font-size: 24px; color: #eee9dd; width: 28px; height: 28px; line-height: 1; }
-        .books-nav button:hover { color: #ffd8ad; }
-        .books-nav span { font: 10px Arial,sans-serif; letter-spacing: 0.1em; color: #a4b0b5; }
+        .books-dot:hover { background: #cecece; }
+        .books-dot.active { background: #a0a0a0; color: #111; border-color: #4d4d4d; }
+        .books-nav { display: flex; align-items: center; gap: 10px; }
+        .books-nav button {
+          display: grid; place-items: center;
+          width: 35px; height: 31px;
+          color: #111; background: #e0e0e0;
+          border: 1px solid #8b8b8b;
+          box-shadow: inset 1px 1px 0 #fff, 2px 2px 0 #c0c0c0;
+          font-size: 22px; line-height: 1;
+        }
+        .books-nav button:hover { background: #cecece; }
+        .books-nav span { font-size: 16px; font-weight: 900; }
+        @media (max-width: 800px) {
+          .books-content { padding: 17px; }
+          .books-feature { grid-template-columns: minmax(0,.85fr) minmax(0,1.15fr); }
+          .books-info { padding: 12px 13px; }
+          .books-display { padding: 15px; }
+          .books-cover { width: min(195px,90%); padding: 16px; }
+        }
         @media (max-width: 650px) {
-          .books-overlay { padding: 12px; }
-          .books-window { padding: 20px; max-height: calc(100dvh - 24px); }
-          .books-feature { grid-template-columns: 1fr; gap: 22px; padding: 23px 0; }
-          .books-cover { width: min(160px, 45vw); padding: 15px; }
-          .books-cover-motif { font-size: 58px; }
-          .books-cover-bottom span { font-size: 13px; }
-          .books-cover-caption { margin-top: 12px; }
-          .books-info h3 { margin-top: 12px; }
-          .books-rule { margin: 17px 0; }
-          .books-why { margin-bottom: 10px; }
-          .books-description { margin-bottom: 14px; }
+          .books-overlay { padding: 9px; }
+          .books-window { max-height: calc(100dvh - 18px); box-shadow: 3px 4px 0 rgba(13,15,20,.55); }
+          .books-titlebar-file, .books-editorial-strip span:last-child { display: none; }
+          .books-editorial-strip { padding: 8px 12px; }
+          .books-content { padding: 16px 12px 13px; }
+          .books-intro { padding-bottom: 15px; gap: 8px; }
+          .books-intro h2 { font-size: 35px; }
+          .books-intro-counter strong { font-size: 29px; }
+          .books-intro-counter span { font-size: 12px; }
+          .books-feature { grid-template-columns: 1fr; gap: 12px; }
+          .books-display { min-height: 236px; padding: 16px; }
+          .books-cover { width: 142px; padding: 13px; }
+          .books-cover-motif { font-size: 55px; }
+          .books-cover-bottom span { font-size: 12px; }
+          .books-cover-caption { margin-top: 9px; font-size: 10px; }
+          .books-info-topline { padding-bottom: 8px; }
+          .books-info h3 { font-size: 27px; }
+          .books-detail-label { margin-top: 10px; }
+          .books-rule { margin-top: 11px; }
+          .books-description { margin-bottom: 13px; }
+          .books-info-bottom { padding-top: 13px; }
+          .books-footer { padding-top: 12px; }
         }
         @media (prefers-reduced-motion: reduce) {
-          .books-feature { animation: none !important; }
+          .books-overlay, .books-window, .books-feature { animation: none !important; }
+        }
+
+        /* V12 / BOOK ARCHIVE: real covers, no imitation typography or illustration.
+           Existing old-desktop UI remains unchanged. Only the physical book object differs. */
+        .books-cover.books-cover-real {
+          position: relative;
+          display: block;
+          isolation: isolate;
+          width: min(246px, 89%);
+          aspect-ratio: 0.705;
+          padding: 0;
+          overflow: visible;
+          background: #d9d9d6;
+          border: 1px solid rgba(43,43,43,.63);
+          border-radius: 0 2px 2px 0;
+          transform: perspective(1100px) rotateY(-4deg) rotateZ(-1deg);
+          box-shadow:
+            -5px 0 0 #b2b2b2,
+            -7px 0 0 #6b6b6b,
+            1px 1px 0 rgba(255,255,255,.65) inset,
+            9px 12px 0 rgba(60,60,60,.15),
+            18px 23px 28px rgba(0,0,0,.20);
+          transition: transform .25s ease, box-shadow .25s ease;
+        }
+        .books-cover.books-cover-real:before {
+          content: "";
+          position: absolute;
+          inset: 0;
+          z-index: 2;
+          border: 0;
+          border-radius: 0;
+          pointer-events: none;
+          background: linear-gradient(90deg, rgba(8,8,8,.20) 0%, rgba(255,255,255,.07) 4%, transparent 11%, transparent 85%, rgba(0,0,0,.05) 100%);
+        }
+        .books-cover.books-cover-real:after {
+          content: "";
+          position: absolute;
+          top: 1px;
+          bottom: 1px;
+          right: -4px;
+          width: 3px;
+          background: repeating-linear-gradient(0deg,#dededb 0 2px,#aaa 2px 3px);
+          box-shadow: 1px 0 0 #555;
+        }
+        .books-cover-real .books-cover-photo {
+          display: block;
+          width: 100%;
+          height: 100%;
+          object-fit: contain;
+          border-radius: 0 1px 1px 0;
+          background: #efefed;
+          -webkit-text-stroke: 0;
+        }
+        .books-display-window .books-display {
+          background:
+            radial-gradient(ellipse at 49% 43%, #f4f4f0 0%, #e4e4e2 61%, #d7d7d6 100%);
+        }
+        .books-display-window .books-cover-shadow {
+          bottom: 19px;
+          width: 57%;
+          height: 19px;
+          filter: blur(12px);
+          background: rgba(0,0,0,.32);
+        }
+        .books-display-window .books-cover-caption {
+          font-family: "Handjet", "Courier New", monospace;
+          font-size: 14px;
+          font-weight: 800;
+          letter-spacing: .025em;
+          -webkit-text-stroke: .1px currentColor;
+          margin: 18px 0 0;
+          text-align: center;
+        }
+        @media (max-width: 800px) {
+          .books-cover.books-cover-real { width: min(205px, 92%); }
+        }
+        @media (max-width: 650px) {
+          .books-cover.books-cover-real { width: 156px; }
+          .books-display-window .books-display { min-height: 267px; padding: 15px 12px 12px; }
+          .books-display-window .books-cover-caption { margin-top: 13px; font-size: 12px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .books-cover.books-cover-real { transition: none; }
+        }
+
+        /* ==============================================
+           UH.. PLANTS — monochrome 90s botanic archive.
+           All styling is scoped; RADIO / TV / BOOKS remain untouched.
+        ============================================== */
+        .plants-overlay {
+          position: fixed;
+          inset: 0;
+          z-index: 230;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          padding: 20px;
+          background: rgba(13,14,23,.73);
+          box-sizing: border-box;
+          transition: opacity 120ms ease, visibility 120ms ease;
+        }
+        .plants-overlay.is-idle {
+          opacity: 0;
+          visibility: hidden;
+          pointer-events: none;
+        }
+        .plants-window, .plants-window * { box-sizing: border-box; }
+        .plants-window {
+          width: min(950px, 100%);
+          max-height: calc(100dvh - 40px);
+          overflow-y: auto;
+          background: #e9e9e6;
+          border: 3px solid #3b3b3b;
+          outline: 1px solid #a3a3a3;
+          box-shadow: 4px 4px 0 #919191, 9px 9px 0 rgba(20,20,20,.8), 0 28px 90px rgba(0,0,0,.42);
+          color: #181818;
+          scrollbar-width: thin;
+          font-family: "Handjet", "Malgun Gothic", monospace;
+          font-variation-settings: "ELSH" 4.5, "ELGR" 1;
+          -webkit-tap-highlight-color: transparent;
+        }
+        .plants-window button { font-family: inherit; cursor: pointer; }
+        .plants-window button:focus:not(:focus-visible) { outline: none; }
+        .plants-window button:focus-visible, .plants-window a:focus-visible {
+          outline: 2px solid #171717; outline-offset: 2px;
+        }
+        .plants-titlebar {
+          display: flex; align-items: center; justify-content: space-between;
+          gap: 12px; min-height: 41px; padding: 5px 8px 5px 14px;
+          border-bottom: 3px double #444;
+          background: repeating-linear-gradient(0deg,#dfdfdf 0 3px,#d1d1d1 3px 4px);
+          box-shadow: inset 1px 1px 0 #f9f9f9;
+          color: #181818;
+          font-size: 19px; font-weight: 900;
+        }
+        .plants-titlebar-brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
+        .plants-titlebar-indicator { width: 10px; height: 10px; border: 1px solid #444; background: #d0d0d0; }
+        .plants-titlebar-file { font-size: 14px; font-weight: 750; white-space: nowrap; }
+        .plants-close {
+          width: 26px; height: 26px; display: grid; place-items: center;
+          flex-shrink: 0; background: #e8e8e8;
+          border: 1px solid #555; box-shadow: inset 1px 1px 0 #fff, 1px 1px 0 #999;
+          font-size: 25px; line-height: 1; color: #161616;
+        }
+        .plants-close:hover { background: #d1d1d1; }
+        .plants-editorial-strip {
+          display: flex; justify-content: space-between; gap: 12px;
+          padding: 8px 19px; background: #f3f3f0;
+          border-bottom: 1px solid #b5b5b5;
+          font-size: 14px; font-weight: 800; letter-spacing: .02em;
+        }
+        .plants-content { padding: 22px 24px 15px; }
+        .plants-intro {
+          display: flex; justify-content: space-between; gap: 16px; align-items: flex-end;
+          border-bottom: 2px solid #444; padding-bottom: 17px;
+        }
+        .plants-eyebrow { font-size: 15px; font-weight: 800; letter-spacing: .06em; }
+        .plants-intro h2 {
+          margin: 8px 0 6px; font-size: clamp(32px,4vw,48px);
+          line-height: .91; letter-spacing: -.015em; font-weight: 900;
+        }
+        .plants-intro h2 em { font-style: normal; font-weight: 850; }
+        .plants-intro p { margin: 10px 0 0; font-size: 17px; font-weight: 700; }
+        .plants-intro-stamp {
+          display: flex; flex-direction: column; align-items: center;
+          flex-shrink: 0; padding: 8px 12px;
+          border: 1px solid #777; background: #dadad8; line-height: 1.05;
+          transform: rotate(2deg);
+        }
+        .plants-intro-stamp span { font-size: 12px; font-weight: 850; }
+        .plants-intro-stamp strong { font-size: 42px; font-weight: 900; }
+        .plants-feature {
+          display: grid;
+          grid-template-columns: minmax(0,.95fr) minmax(0,1.05fr);
+          gap: 24px; padding: 20px 0;
+        }
+        .plants-photo-window {
+          min-width: 0; align-self: start;
+          border: 2px solid #555; background: #d2d2d2;
+          box-shadow: 3px 3px 0 #b0b0b0, 6px 6px 0 rgba(0,0,0,.26);
+        }
+        .plants-photo-window-bar {
+          min-height: 26px; display: flex; align-items: center;
+          justify-content: space-between; padding: 2px 8px;
+          border-bottom: 2px solid #555;
+          background: #d1d1d1; font-size: 14px; font-weight: 850;
+        }
+        .plants-photo-stage {
+          position: relative; width: 100%; height: clamp(265px,31vw,365px);
+          overflow: hidden;
+          background: repeating-linear-gradient(45deg,#c3c3c3 0 8px,#cdcdcd 8px 16px);
+        }
+        .plants-photo-stage img {
+          display: block; width: 100%; height: 100%; object-fit: cover;
+          object-position: center; filter: saturate(.89) contrast(1.02);
+        }
+        .plants-photo-scan {
+          position: absolute; inset: 0; pointer-events: none; opacity: .16;
+          background: repeating-linear-gradient(0deg,transparent 0 3px,rgba(0,0,0,.15) 3px 4px);
+        }
+        .plants-photo-counter {
+          position: absolute; left: 9px; bottom: 8px;
+          background: rgba(238,238,235,.92); padding: 3px 7px;
+          border: 1px solid rgba(20,20,20,.63);
+          font-size: 13px; font-weight: 900;
+        }
+        .plants-photo-credit {
+          display: flex; flex-direction: column; gap: 2px;
+          padding: 5px 8px; background: #e0e0df;
+          border-top: 1px solid #777; font-size: 12px; font-weight: 750;
+          overflow-wrap: anywhere;
+        }
+        .plants-photo-credit a { color: #222; text-decoration: underline; text-underline-offset: 2px; }
+        .plants-detail { min-width: 0; display: flex; flex-direction: column; }
+        .plants-detail-topline {
+          display: flex; justify-content: space-between; gap: 12px;
+          font-size: 13px; font-weight: 800; letter-spacing: .025em;
+        }
+        .plants-detail h3 {
+          margin: 13px 0 1px; font-size: clamp(36px,4.4vw,50px);
+          font-weight: 900; line-height: 1; letter-spacing: -.005em;
+        }
+        .plants-detail h3 span { font-size: .53em; font-family: "Malgun Gothic",sans-serif; font-weight: 700; }
+        .plants-latin { margin: 4px 0 0; font-size: 15px; font-style: italic; font-weight: 750; }
+        .plants-rule { height: 1px; background: #777; margin: 13px 0; }
+        .plants-meaning { display: flex; flex-direction: column; gap: 3px; }
+        .plants-meaning > span { font-size: 14px; font-weight: 850; }
+        .plants-meaning strong { font: 800 23px/1.3 "Malgun Gothic","Apple SD Gothic Neo",sans-serif; letter-spacing: -.04em; }
+        .plants-meaning small { font-size: 13px; font-weight: 750; }
+        .plants-quote {
+          margin-top: 13px; padding: 13px 15px 12px;
+          background: #d7d7d7; border: 1px solid #8d8d8d;
+          box-shadow: inset 1px 1px 0 #eee;
+        }
+        .plants-quote span { display: block; font-size: 13px; font-weight: 850; }
+        .plants-quote strong {
+          display: block; margin: 6px 0 5px;
+          font-size: 25px; line-height: 1.05; font-weight: 900;
+        }
+        .plants-quote p { margin: 0; font: 500 12px/1.65 "Malgun Gothic",sans-serif; word-break: keep-all; }
+        .plants-care-heading { margin-top: 14px; font-size: 14px; font-weight: 900; }
+        .plants-care-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); border: 1px solid #888; margin-top: 6px; }
+        .plants-care-grid > div { padding: 8px; min-width: 0; background: #ededeb; }
+        .plants-care-grid > div + div { border-left: 1px solid #999; }
+        .plants-care-grid span { display: block; margin-bottom: 6px; font-size: 14px; font-weight: 900; }
+        .plants-care-grid strong {
+          display: block; font: 600 11px/1.55 "Malgun Gothic",sans-serif;
+          word-break: keep-all;
+        }
+        .plants-care-tip { margin: 8px 0 0; font: 500 11px/1.6 "Malgun Gothic",sans-serif; word-break: keep-all; }
+        .plants-chooser-heading { display: flex; justify-content: space-between; gap: 10px; border-top: 2px solid #555; padding: 9px 0 7px; font-size: 14px; font-weight: 900; }
+        .plants-chooser { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; }
+        .plants-choice {
+          display: flex; align-items: center; gap: 10px; text-align: left;
+          min-width: 0; min-height: 53px; padding: 8px;
+          border: 1px solid #777; background: #ededeb; color: #1b1b1b;
+          box-shadow: inset 1px 1px 0 #fff, 2px 2px 0 #b7b7b7;
+        }
+        .plants-choice:hover { background: #dedede; }
+        .plants-choice.active { background: #bfc0c0; border-color: #444; }
+        .plants-choice-number { font-size: 19px; font-weight: 900; }
+        .plants-choice-label { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+        .plants-choice-label strong { font-size: 22px; line-height: .95; font-weight: 900; }
+        .plants-choice-label small { font: 700 11px "Malgun Gothic",sans-serif; }
+        .plants-choice-mark { font-size: 17px; flex-shrink: 0; }
+        .plants-footer {
+          display: flex; align-items: center; justify-content: space-between; gap: 16px;
+          border-top: 1px solid #a1a1a1; padding-top: 12px; margin-top: 16px;
+        }
+        .plants-footer-message { display: flex; flex-direction: column; gap: 3px; }
+        .plants-footer-message strong { font-size: 20px; line-height: 1.1; font-weight: 900; }
+        .plants-footer-message span { font: 500 10px/1.35 "Malgun Gothic",sans-serif; }
+        .plants-nav { display: flex; align-items: center; gap: 12px; font-size: 17px; font-weight: 900; white-space: nowrap; }
+        .plants-nav button { width: 31px; height: 31px; border: 1px solid #555; box-shadow: inset 1px 1px 0 #fff,1px 1px 0 #aaa; background: #e5e5e5; font-size: 25px; color: #111; }
+        .plants-nav button:hover { background: #c9c9c9; }
+        @media(max-width:740px) {
+          .plants-overlay { padding: 9px; }
+          .plants-window { max-height: calc(100dvh - 18px); box-shadow: 3px 4px 0 rgba(15,15,15,.68); }
+          .plants-titlebar-file, .plants-editorial-strip span:last-child { display: none; }
+          .plants-content { padding: 16px 15px 14px; }
+          .plants-intro-stamp { display: none; }
+          .plants-feature { grid-template-columns: 1fr; gap: 16px; padding: 15px 0; }
+          .plants-photo-stage { height: 260px; }
+          .plants-detail h3 { font-size: 41px; }
+          .plants-chooser { gap: 4px; }
+          .plants-choice { padding: 6px; gap: 5px; min-height: 48px; }
+          .plants-choice-label strong { font-size: 18px; }
+          .plants-choice-label small { font-size: 9px; }
+          .plants-choice-number { font-size: 16px; }
+          .plants-choice-mark { display: none; }
+          .plants-footer { flex-wrap: wrap; }
+        }
+        @media(max-width:380px) {
+          .plants-chooser { grid-template-columns: 1fr; }
+          .plants-choice { min-height: 36px; }
+          .plants-choice-mark { display: block; }
+        }
+        @media(prefers-reduced-motion:reduce) {
+          .plants-overlay { transition: none; }
         }
 
         /* ANIMATIONS */
@@ -3490,44 +4795,10 @@ export default function Page() {
           .habitat-travel-name {
             bottom: 11%;
           }
-
-          .tv-window {
-            padding: 14px;
-            border-radius: 10px;
-          }
-
-          .tv-topbar {
-            padding-bottom: 12px;
-          }
-
-          .tv-topbar h2 {
-            font-size: 25px;
-          }
-
-          .tv-screen {
-            padding: 14px;
-            border-width: 4px;
-            border-radius: 13px;
-          }
-
-          .movie-grid {
-            grid-template-columns: 1fr;
-            gap: 23px;
-          }
-
-          .movie-card {
-            max-width: 320px;
-            margin: 0 auto;
-            width: 100%;
-          }
-
-          .tv-screen-label {
-            font-size: 9px;
-          }
         }
 
         @media (prefers-reduced-motion: reduce) {
-          .habitat-travel-image,
+          .world-video.is-traveling,
           .habitat-travel-vignette,
           .habitat-travel-name {
             transition-duration: 0.01ms !important;

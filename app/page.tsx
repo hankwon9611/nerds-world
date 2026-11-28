@@ -1543,12 +1543,12 @@ export default function Page() {
             )}
           </div>
 
-          {/* CENTRAL PORTAL MESSAGE */}
+          {/* CENTRAL PORTAL — return straight to MY ROOM (no message popup) */}
           <button
             type="button"
             className="center-click-area"
-            onClick={() => setShowMessage(true)}
-            aria-label="Open message"
+            onClick={handleBackToLanding}
+            aria-label="Return to MY ROOM"
           />
 
           {/* =================================
@@ -1722,8 +1722,20 @@ export default function Page() {
         >
           <img
             src="/message1.png"
-            alt="message"
-            onClick={(e) => e.stopPropagation()}
+            alt="Return to MY ROOM"
+            role="button"
+            tabIndex={0}
+            onClick={(e) => {
+              e.stopPropagation();
+              handleBackToLanding();
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                e.stopPropagation();
+                handleBackToLanding();
+              }
+            }}
           />
         </div>
       )}

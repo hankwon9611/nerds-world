@@ -325,21 +325,20 @@ export default function Page() {
   const enterWhenReadyRef = useRef(false);
   const portalTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const roomMediaPreloadRef = useRef<HTMLImageElement[]>([]);
-  const habitatTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const habitatTravelLockRef = useRef(false);
-
-  // A measured, atmospheric trip for every habitat (HOOM stays untouched).
-  const HOOM_PASSAGE_MS = 3900;
-  const OTHER_PASSAGE_MS = 3800;
-
 
   /* LANDING / MAIN */
   const [showGlow, setShowGlow] = useState(false);
   const [landingReady, setLandingReady] = useState(false);
   const [expanding, setExpanding] = useState(false);
   const [opened, setOpened] = useState(false);
+  // On a new route render, hide the landing until sessionStorage is read.
+  const [sessionReady, setSessionReady] = useState(false);
   const [portalVideoReady, setPortalVideoReady] = useState(false);
   const [mainVideoReady, setMainVideoReady] = useState(false);
+  const [mainVideoFailed, setMainVideoFailed] = useState(false);
+  // Keep the landing portal on first entry, but skip it when coming back from Shop.
+  const [directWorldReturn, setDirectWorldReturn] = useState(false);
   const [portalLoading, setPortalLoading] = useState(false);
   const [showMessage, setShowMessage] = useState(false);
 
@@ -354,19 +353,6 @@ export default function Page() {
 
   const [selectedHabitat, setSelectedHabitat] =
     useState<Habitat | null>(null);
-
-  /* THREE HABITATS — CINEMATIC ENTRANCE */
-  const [travelHabitat, setTravelHabitat] = useState<Habitat | null>(null);
-  const [travelZoomed, setTravelZoomed] = useState(false);
-  const [travelFrame, setTravelFrame] = useState<{
-    top: number;
-    left: number;
-    width: number;
-    height: number;
-    dx: number;
-    dy: number;
-    scale: number;
-  } | null>(null);
 
   /* RADIO */
   const [showRadio, setShowRadio] = useState(false);
@@ -408,8 +394,17 @@ export default function Page() {
     }
 
     if (entered || cameFromGame) {
+      setDirectWorldReturn(true);
       setOpened(true);
     }
+
+    // Clear any leftover flags from older transition versions.
+    delete document.documentElement.dataset.uhSoftHabitatArrival;
+    delete document.documentElement.dataset.uhHoomArrival;
+    delete document.documentElement.dataset.uhHabitatArrival;
+    sessionStorage.removeItem("uhWorldReturnHabitat");
+    sessionStorage.removeItem("uhShopReturn");
+    setSessionReady(true);
   }, []);
 
   // V18 — Warm up the world video while the visitor is still in MY ROOM.
@@ -421,7 +416,7 @@ export default function Page() {
     void portal.play().catch(() => {
       // On browsers that postpone playback, the user's portal click retries it.
     });
-  }, []);
+  }, [sessionReady]);
 
   useEffect(() => () => {
     if (portalTimerRef.current) clearTimeout(portalTimerRef.current);
@@ -614,110 +609,21 @@ export default function Page() {
     };
   }, [showMenu]);
 
-  /*
-    MAIN WORLD -> HABITAT DETAIL
-    Only clicking a habitat in the illustration triggers a camera approach.
-    THE SHOP menu still navigates immediately (no long animation).
-  */
+  /* MAIN -> SHOP: navigate directly. No zoom, mist, glow curtain, or delay. */
   const selectHabitat = (habitat: Habitat) => {
     if (habitatTravelLockRef.current) return;
-    const camera = HABITAT_CAMERA[habitat];
-    const destination = `/shop/${camera.slug}`;
-    const image = worldImageRef.current;
-
-    sessionStorage.setItem("entered", "true");
-
-    // Keep navigation functional on reduced-motion devices or if the image
-    // has not loaded yet.
-    if (
-      !image ||
-      !image.complete ||
-      !image.naturalWidth ||
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    ) {
-      router.push(destination);
-      return;
-    }
-
-    const rect = image.getBoundingClientRect();
-    if (!rect.width || !rect.height) {
-      router.push(destination);
-      return;
-    }
-
-    // HOOM: keep the moving artwork BEYOND every viewport edge.
-    // Without this, centering the cloud (near the source image's top edge)
-    // pushes the artwork down and exposes a hard horizontal line above it.
-    const frameBleed = 36;
-    // ZIZI/WOOM use restrained magnification. The layered atmosphere,
-    // not excessive image scaling, creates the sense of entering a place.
-    const baseScale = habitat === "cloud"
-      ? (window.innerWidth < 700 ? 1.55 : 1.43)
-      : habitat === "forest" ? 1.72 : 1.68;
-    const scale = Math.max(
-      baseScale,
-      (window.innerWidth + frameBleed * 2) / rect.width,
-      (window.innerHeight + frameBleed * 2) / rect.height
-    );
-    const focusX = rect.width * camera.x / 1920;
-    const focusY = rect.height * camera.y / 1578;
-
-    // Camera framing: favor the cloud's focal point, but never allow the
-    // upper/side edges of the source image to enter the visible viewport.
-    const requestedLeft = window.innerWidth / 2 - focusX * scale;
-    const requestedTop = window.innerHeight / 2 - focusY * scale;
-    // Always cover the entire viewport, for both arrival AND return.
-    const framedLeft = Math.min(
-      -frameBleed,
-      Math.max(window.innerWidth + frameBleed - rect.width * scale, requestedLeft)
-    );
-    const framedTop = Math.min(
-      -frameBleed,
-      Math.max(window.innerHeight + frameBleed - rect.height * scale, requestedTop)
-    );
-
     habitatTravelLockRef.current = true;
+    const slug = HABITAT_CAMERA[habitat].slug;
+    delete document.documentElement.dataset.uhSoftHabitatArrival;
+    delete document.documentElement.dataset.uhHoomArrival;
+    delete document.documentElement.dataset.uhHabitatArrival;
+    sessionStorage.setItem("entered", "true");
     setShowMenu(false);
     setShowPlay(false);
     setShowShop(false);
     setActiveHabitat(null);
-    setTravelHabitat(habitat);
-    setTravelZoomed(false);
-    setTravelFrame({
-      top: rect.top,
-      left: rect.left,
-      width: rect.width,
-      height: rect.height,
-      dx: framedLeft - rect.left,
-      dy: framedTop - rect.top,
-      scale,
-    });
-
-    // V19: The *existing playing main video* now becomes the traveling
-    // artwork, so the same decoded frame continues through the approach.
-    // Allow its fixed-position starting geometry to paint before scaling.
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => setTravelZoomed(true));
-    });
-
-    if (habitatTimeoutRef.current) clearTimeout(habitatTimeoutRef.current);
-    habitatTimeoutRef.current = setTimeout(() => {
-      if (habitat === "cloud") {
-        // Preserve the existing HOOM handoff unchanged.
-        document.documentElement.dataset.uhHoomArrival = "1";
-      } else {
-        // Keep the pink/blue scene over the route change until the shop mounts.
-        document.documentElement.dataset.uhHabitatArrival = camera.slug;
-      }
-      router.push(destination);
-    }, habitat === "cloud" ? HOOM_PASSAGE_MS : OTHER_PASSAGE_MS);
+    router.push(`/shop/${slug}`);
   };
-
-  useEffect(() => {
-    return () => {
-      if (habitatTimeoutRef.current) clearTimeout(habitatTimeoutRef.current);
-    };
-  }, []);
 
   const goToPage = (path: string) => {
     delete document.documentElement.dataset.uhHoomArrival;
@@ -750,6 +656,8 @@ export default function Page() {
     setSelectedHabitat(null);
     setActiveHabitat(null);
     setMainVideoReady(false);
+    setMainVideoFailed(false);
+    setDirectWorldReturn(false);
 
     // The actual moving video is already mounted inside .portal-main.
     const portalPlayer = portalVideoRef.current;
@@ -807,11 +715,8 @@ export default function Page() {
   };
 
   const handleBackToLanding = () => {
-    if (habitatTimeoutRef.current) clearTimeout(habitatTimeoutRef.current);
     habitatTravelLockRef.current = false;
-    setTravelHabitat(null);
-    setTravelZoomed(false);
-    setTravelFrame(null);
+    delete document.documentElement.dataset.uhSoftHabitatArrival;
     delete document.documentElement.dataset.uhHoomArrival;
     delete document.documentElement.dataset.uhHabitatArrival;
     sessionStorage.removeItem("entered");
@@ -821,6 +726,8 @@ export default function Page() {
     setOpened(false);
     setExpanding(false);
     setMainVideoReady(false);
+    setMainVideoFailed(false);
+    setDirectWorldReturn(false);
     setPortalLoading(false);
     setShowGlow(false);
     setShowMessage(false);
@@ -955,7 +862,9 @@ export default function Page() {
           LANDING — MY ROOM
       ===================================== */}
 
-      {!opened && (
+      {/* Avoid rendering the room at all while a Shop return is being restored. */}
+      {!sessionReady && <div className="world-session-cover" aria-hidden="true" />}
+      {sessionReady && !opened && (
         <div className="landing-wrap">
           <div className="landing-base" />
 
@@ -1111,12 +1020,6 @@ export default function Page() {
                   filter="url(#room-hover-soft-glow)"
                   pointerEvents="none"
                 />
-                <g className="room-plants-sparkles" pointerEvents="none" aria-hidden="true">
-                  <path className="plants-sparkle plants-sparkle-one" d="M1341 357 v-11 M1335.5 351.5 h11" />
-                  <path className="plants-sparkle plants-sparkle-two" d="M1446 332 v-13 M1439.5 325.5 h13" />
-                  <path className="plants-sparkle plants-sparkle-three" d="M1481 382 v-9 M1476.5 377.5 h9" />
-                  <circle className="plants-sparkle plants-sparkle-four" cx="1400" cy="374" r="2" />
-                </g>
                 <path
                   className="interactive-hotspot plants-hotspot"
                   d="M1325 369 L1335 358 L1350 346 L1375 350 L1394 361 L1404 379 L1401 416 L1388 443 L1338 440 L1326 416 Z M1397 365 L1408 341 L1424 332 L1442 345 L1460 360 L1482 380 L1481 406 L1475 445 L1402 443 L1398 409 Z"
@@ -1161,9 +1064,9 @@ export default function Page() {
       {/* V18: Video-first portal. Its player is already mounted and warming up
           while the landing room is visible. Keep it over the main page until
           the new world player has drawn its first moving frame. */}
-      {(!opened || !mainVideoReady) && (
+      {sessionReady && !directWorldReturn && (!opened || !mainVideoReady) && (
         <div
-          className={`portal ${expanding || opened ? "portal--expanding" : ""}`}
+          className={`portal ${expanding ? "portal--expanding" : opened ? "portal--handoff" : ""}`}
           aria-hidden="true"
         >
           <div className="portal-main">
@@ -1201,27 +1104,20 @@ export default function Page() {
             className="world-art"
             data-active={activeHabitat ?? ""}
           >
-            {/* Keep the original image for layout, zoom geometry and video fallback. */}
+            {/* Layout-only image stays hidden until a moving frame is ready.
+                On playback failure, reveal it as a reliable fallback. */}
             <img
               ref={worldImageRef}
               src="/main.webp"
               alt="어쩜쩜의 구름, 숲, 빙하 서식지"
+              style={{ opacity: mainVideoFailed ? 1 : 0 }}
             />
 
             {/* V19: Reuse this SAME playing video for the habitat zoom.
                 Never replace it with /main.webp or mount a second player. */}
             <video
               ref={mainVideoRef}
-              className={`world-video${travelHabitat ? ` is-traveling ${travelHabitat === "cloud" ? "is-hoom" : travelHabitat === "forest" ? "is-zizi" : "is-woom"}` : ""}${travelZoomed ? " is-moving" : ""}`}
-              style={travelHabitat && travelFrame ? {
-                left: travelFrame.left,
-                top: travelFrame.top,
-                width: travelFrame.width,
-                height: travelFrame.height,
-                transform: travelZoomed
-                  ? `translate3d(${travelFrame.dx}px, ${travelFrame.dy}px, 0) scale(${travelFrame.scale})`
-                  : "translate3d(0, 0, 0) scale(1)",
-              } : undefined}
+              className="world-video"
               src={WORLD_VIDEO_SRC}
               autoPlay
               loop
@@ -1241,6 +1137,7 @@ export default function Page() {
                 if (mainPlayer) void mainPlayer.play().catch(() => {});
               }}
               onPlaying={handleMainVideoPlaying}
+              onError={() => { setMainVideoFailed(true); setMainVideoReady(true); }}
               aria-hidden="true"
               disablePictureInPicture
             />
@@ -1774,68 +1671,6 @@ export default function Page() {
             )}
           </div>
         </main>
-      )}
-
-      {/* =====================================
-          HABITAT CAMERA TRAVEL
-          Click on any habitat: zoom in, then go to its SHOP page.
-          MY ROOM / THE SHOP / games / radio / TV stay unchanged.
-      ===================================== */}
-      {travelHabitat && travelFrame && (
-        <div
-          className={`habitat-travel ${travelHabitat === "cloud" ? "is-hoom" : travelHabitat === "forest" ? "is-zizi" : "is-woom"} ${travelZoomed ? "is-moving" : ""}`}
-          role="dialog"
-          aria-modal="true"
-          aria-label={`Entering ${HABITAT_CAMERA[travelHabitat].name}`}
-        >
-          {/* V19: The live .world-video remains mounted inside .world-art.
-              It is positioned fixed and enlarged above the page (z-index 116).
-              This overlay (z-index 117) only adds fog/light/destination art. */}
-          <div className="habitat-travel-vignette" aria-hidden="true" />
-          {travelHabitat === "cloud" && (
-            <div className={`hoom-passage ${travelZoomed ? "is-moving" : ""}`} aria-hidden="true">
-              {/* The final scene is revealed THROUGH the fog, not by enlarging the pixels. */}
-              <img className="hoom-passage-scene" src="/hoom.webp" alt="" />
-              <div className="hoom-passage-light" />
-              <div className="hoom-passage-mist mist-back" />
-              <div className="hoom-passage-mist mist-center" />
-              <div className="hoom-passage-mist mist-front" />
-            </div>
-          )}
-          {travelHabitat !== "cloud" && (
-            <div
-              className={`elemental-passage ${travelHabitat === "forest" ? "elemental-zizi" : "elemental-woom"} ${travelZoomed ? "is-moving" : ""}`}
-              aria-hidden="true"
-            >
-              <img
-                className="elemental-passage-scene"
-                src={travelHabitat === "forest" ? "/zizi.webp" : "/woom.webp"}
-                alt=""
-              />
-              <div className="elemental-passage-glow" />
-              <div className="elemental-passage-haze haze-far" />
-              <div className="elemental-passage-haze haze-near" />
-              <div className="elemental-passage-sparks">
-                {Array.from({ length: 15 }, (_, index) => (
-                  <i
-                    key={index}
-                    style={{
-                      left: `${9 + ((index * 41) % 81)}%`,
-                      top: `${10 + ((index * 29) % 77)}%`,
-                      animationDelay: `${(index % 6) * 0.17}s`,
-                      width: `${2 + (index % 3)}px`,
-                      height: `${2 + (index % 3)}px`,
-                    }}
-                  />
-                ))}
-              </div>
-            </div>
-          )}
-          <div className={`habitat-travel-name ${travelZoomed ? "is-visible" : ""}`}>
-            <span>ENTERING</span>
-            <strong>{HABITAT_CAMERA[travelHabitat].name}</strong>
-          </div>
-        </div>
       )}
 
       {/* =====================================
@@ -2476,6 +2311,16 @@ export default function Page() {
           background: transparent;
         }
 
+        /* The route state is resolved after hydration; never show MY ROOM
+           beneath a Shop->World navigation. */
+        .world-session-cover {
+          position: fixed;
+          inset: 0;
+          z-index: 9999;
+          background: #101620;
+          pointer-events: none;
+        }
+
         /* LANDING */
         .landing-wrap {
           position: fixed;
@@ -2546,8 +2391,7 @@ export default function Page() {
           opacity: 0.85;
         }
 
-        /* PLANTS — no rectangle, no floating badge, just a tiny living shimmer
-           on the two actual pots on the windowsill. */
+        /* PLANTS — only a soft hover glow, no plus-shaped decorations. */
         .room-plants-target .room-hover-aura {
           opacity: 0;
           transition: opacity 380ms ease-in-out;
@@ -2556,38 +2400,10 @@ export default function Page() {
         .room-plants-target:focus-within .room-hover-aura {
           opacity: .95;
         }
-        .room-plants-sparkles {
-          opacity: 0;
-          transition: opacity 250ms ease-in-out;
-          mix-blend-mode: screen;
-        }
-        .room-plants-target:hover .room-plants-sparkles,
-        .room-plants-target:focus-within .room-plants-sparkles {
-          opacity: 1;
-        }
-        .plants-sparkle {
-          fill: #f2ffe1;
-          stroke: #f2ffe1;
-          stroke-width: 1.8;
-          stroke-linecap: round;
-          filter: drop-shadow(0 0 4px rgba(233,255,196,.9));
-          transform-box: fill-box;
-          transform-origin: center;
-          animation: roomPlantSparkle 2.5s ease-in-out infinite;
-        }
-        .plants-sparkle-two { animation-delay: -.8s; }
-        .plants-sparkle-three { animation-delay: -1.65s; }
-        .plants-sparkle-four { animation-delay: -.42s; stroke-width: 0; }
-        @keyframes roomPlantSparkle {
-          0%, 100% { opacity: .25; transform: scale(.75); }
-          48% { opacity: 1; transform: scale(1.13); }
-        }
-
         @media (prefers-reduced-motion: reduce) {
-          .room-hover-aura, .room-plants-sparkles {
+          .room-hover-aura {
             transition: none;
           }
-          .plants-sparkle { animation: none; }
         }
 
         .click-area {
@@ -2618,6 +2434,14 @@ export default function Page() {
         .portal--expanding {
           visibility: visible;
           animation: open 3s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+        /* Used only for the original MY ROOM portal entrance.
+           Shop -> World returns without any transition layer. */
+        .portal--handoff {
+          visibility: visible;
+          clip-path: none;
+          animation: none;
+          opacity: 1;
         }
         .portal-main {
           position: absolute;
@@ -2673,30 +2497,6 @@ export default function Page() {
           object-fit: fill;
           pointer-events: none;
           z-index: 1;
-        }
-
-        /* V19: Zoom the actual already-playing movie, not a stale still.
-           Fixed positioning prevents layout shifts; original image is used
-           ONLY for layout and hit-area geometry. No extra video decoder. */
-        .world-video.is-traveling {
-          position: fixed;
-          inset: auto;
-          z-index: 116;
-          transform-origin: 0 0;
-          will-change: transform, filter;
-          transition: transform 3550ms cubic-bezier(.18, .62, .31, 1), filter 2450ms ease;
-        }
-        .world-video.is-traveling.is-hoom {
-          transition: transform 3600ms cubic-bezier(.18, .62, .31, 1), filter 2800ms ease;
-        }
-        .world-video.is-traveling.is-hoom.is-moving {
-          filter: blur(2px) saturate(1.12);
-        }
-        .world-video.is-traveling.is-zizi.is-moving {
-          filter: blur(2px) saturate(1.13);
-        }
-        .world-video.is-traveling.is-woom.is-moving {
-          filter: blur(2px) saturate(1.05);
         }
 
         .habitat-life,

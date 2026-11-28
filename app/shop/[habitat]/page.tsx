@@ -190,7 +190,7 @@ export default function HabitatShopPage() {
   const returnTimersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
 
   // Keep the arrival veil visible through route hydration (including dev StrictMode).
-  const arrivalUnmountCleanupRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const arrivalUnmountCleanupRef = useRef<number | null>(null);
   useEffect(() => {
     if (arrivalUnmountCleanupRef.current) {
       clearTimeout(arrivalUnmountCleanupRef.current);
@@ -220,7 +220,7 @@ export default function HabitatShopPage() {
 
   // ZIZI / WOOM: keep the final destination image covering route hydration.
   // Like HOOM, this uses a tiny cleanup delay to survive dev StrictMode.
-  const elementalUnmountCleanupRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const elementalUnmountCleanupRef = useRef<number | null>(null);
   useEffect(() => {
     if (elementalUnmountCleanupRef.current) {
       clearTimeout(elementalUnmountCleanupRef.current);

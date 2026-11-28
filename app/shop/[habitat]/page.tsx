@@ -2540,6 +2540,18 @@ export default function Page() {
           opacity: 0.85;
         }
 
+
+        /* V25: explicitly suppress all animated plus signs in PLANTS only. */
+        .room-plants-target .room-plants-sparkles,
+        .room-plants-target .plants-sparkle,
+        .room-plants-sparkles,
+        .plants-sparkle {
+          display: none !important;
+          opacity: 0 !important;
+          visibility: hidden !important;
+          animation: none !important;
+        }
+
         /* PLANTS — only a soft hover glow, no plus-shaped decorations. */
         .room-plants-target .room-hover-aura {
           opacity: 0;

@@ -21,13 +21,13 @@ type HabitatInfo = {
 
 const HABITATS: Record<HabitatId, HabitatInfo> = {
   hoom: {
-    name: "HOOM",
+    name: "HUM",
     subtitle: "CLOUD ISLAND",
     scene: "/hoom.webp",
     scenePosition: "50% 49%",
     color: "#9ca5e0",
     caption: "A quiet place, somewhere among the clouds.",
-    productName: "HOOM OBJECTS",
+    productName: "HUM",
     price: PRODUCT_CATALOG.hoom.price,
     photos: [
       "/shop/hoom/hoom01.webp",
@@ -74,7 +74,7 @@ const HABITAT_LINKS: {
   id: HabitatId;
   label: string;
 }[] = [
-  { id: "hoom", label: "HOOM" },
+  { id: "hoom", label: "HUM" },
   { id: "zizi", label: "ZIZI" },
   { id: "woom", label: "WOOM" },
 ];
@@ -227,10 +227,45 @@ export default function HabitatShopPage() {
 
   return (
     <main
-      className="habitat-shop"
+      className={`habitat-shop${key === "hoom" ? " hum-shop" : ""}`}
       style={{ backgroundColor: habitat.color }}
     >
-      <div className="shop-layout">
+      {key === "hoom" ? (
+        <section className="hum-hero" aria-label="훔 제품 상세 페이지">
+          <div className="hum-stage">
+            <img className="hum-art" src="/shop/hoom/redesign/hum-layout.png" alt="구름그룹 서식지와 훔의 실제 제품 사진" fetchPriority="high" />
+            <div className="hum-wide-left" aria-hidden="true" />
+            <div className="hum-wide-middle" aria-hidden="true">
+              <img src="/shop/hoom/redesign/hum-habitat.png" alt="" />
+            </div>
+            <div className="hum-wide-right" aria-hidden="true" />
+            <img className="hum-mobile-habitat" src="/shop/hoom/redesign/hum-habitat.png" alt="구름그룹 서식지" />
+            <div className="hum-story-copy">
+              <h1>구름그룹 (CLOUD CROWD)</h1>
+              <span className="hum-copy-rule" aria-hidden="true" />
+              <p>현실에서 흘러들어온 생각들은 구름이 되어 떠다닙니다. 비슷한 생각들이 모여 굳어지면 하나의 구름섬이 되고, 그 안에서 훔이가 살아갑니다.</p>
+              <p>훔이가 소화한 생각의 잔재는 다시 공중으로 흩어져 새로운 생각이 되거나, 다른 생태계의 양분이 됩니다.</p>
+            </div>
+            <button type="button" className="hum-photo-hotspot" aria-label="훔 제품 사진 더 보기" onClick={() => document.getElementById("hoom-object-title")?.scrollIntoView({behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"})}>
+              <img src="/shop/hoom/redesign/hum-product.png" alt="훔 시제품 사진" />
+            </button>
+            <section className="hum-purchase" aria-label="구매 정보">
+              <div className="hum-purchase-heading"><span>구매 정보</span><i aria-hidden="true" /></div>
+              <div className="hum-product-name"><span>Living Toy</span><h2>훔 (HUM)</h2></div>
+              <p className="hum-price">{canPurchase ? `₩ ${habitat.price!.toLocaleString("ko-KR")}` : "가격 미정"}</p>
+              <div className="hum-quantity" aria-label="수량">
+                <button type="button" aria-label="수량 줄이기" disabled={quantity <= 1} onClick={() => setQuantity(v => Math.max(1, v - 1))}>−</button>
+                <output aria-live="polite">{quantity}</output>
+                <button type="button" aria-label="수량 늘리기" disabled={quantity >= 99} onClick={() => setQuantity(v => Math.min(99, v + 1))}>+</button>
+              </div>
+              <div className="hum-total" aria-live="polite"><span>Total</span><span>{canPurchase ? `₩ ${totalPrice.toLocaleString("ko-KR")}` : "—"}</span></div>
+              <button type="button" className="hum-buy" disabled={!canPurchase} onClick={() => router.push(`/checkout?habitat=${key}&quantity=${quantity}`)}>Buy Now</button>
+              <p className="hum-test-note">테스트 결제</p>
+            </section>
+          </div>
+        </section>
+      ) : (
+<div className="shop-layout">
         {/*
           ATMOSPHERIC PANEL BACKDROP ONLY
           The original habitat image in the centre is rendered separately,
@@ -324,11 +359,9 @@ export default function HabitatShopPage() {
             <p>{habitat.caption}</p>
           </div>
 
-          {key !== "hoom" && (
-            <div className="temporary-artwork">
-              TEMPORARY WORLD PREVIEW
-            </div>
-          )}
+          <div className="temporary-artwork">
+            TEMPORARY WORLD PREVIEW
+          </div>
         </section>
 
         {/* RIGHT — PURCHASE */}
@@ -404,7 +437,7 @@ export default function HabitatShopPage() {
           </div>
         </aside>
       </div>
-
+      )}
 
       {/* HOOM STORY V1 — appended beneath the existing shop; ZIZI / WOOM unchanged. */}
       {key === "hoom" && (
@@ -458,7 +491,7 @@ export default function HabitatShopPage() {
           <section className="hoom-more-chapter hoom-chapter" aria-labelledby="meet-hoom-title">
             <div className="hoom-chapter-copy hoom-more-copy">
               <p className="hoom-story-eyebrow">02 / THE MORE</p>
-              <h2 id="meet-hoom-title">MEET<br />HOOM<span className="hoom-period">.</span></h2>
+              <h2 id="meet-hoom-title">MEET<br />HUM<span className="hoom-period">.</span></h2>
               <p className="hoom-chapter-korean">생각을 먹고, 또 다른 생각으로 돌려보내는 존재</p>
               <p>
                 훔이는 응집되어 굳어진 구름섬을 먹고 소화합니다.
@@ -514,7 +547,7 @@ export default function HabitatShopPage() {
           <section className="hoom-manual-chapter" aria-labelledby="hoom-manual-title">
             <div className="hoom-manual-heading">
               <p className="hoom-story-eyebrow">04 / FIELD NOTES &amp; MANUAL</p>
-              <h2 id="hoom-manual-title">HOW TO LIVE<br />WITH HOOM<span className="hoom-period">.</span></h2>
+              <h2 id="hoom-manual-title">HOW TO LIVE<br />WITH HUM<span className="hoom-period">.</span></h2>
               <p>
                 우리가 함께 살아갈 오브제라면,
                 정확한 사용법과 관리 방법도 필요하겠죠.
@@ -529,7 +562,7 @@ export default function HabitatShopPage() {
               <div className="hoom-manual-details">
                 <p className="hoom-manual-status">SPECIFICATIONS / TO BE CONFIRMED</p>
                 <dl>
-                  <div><dt>PRODUCT NAME</dt><dd>HOOM OBJECTS</dd></div>
+                  <div><dt>PRODUCT NAME</dt><dd>HUM</dd></div>
                   <div><dt>DIMENSIONS</dt><dd>추후 확정</dd></div>
                   <div><dt>MATERIAL</dt><dd>추후 확정</dd></div>
                   <div><dt>WEIGHT</dt><dd>추후 확정</dd></div>
@@ -2064,6 +2097,129 @@ export default function HabitatShopPage() {
             animation: none !important;
             transition: none !important;
           }
+        }
+
+        @font-face {
+          font-family: "MaruBuri Light";
+          src: local("MaruBuri Light"), local("MaruBuri-Light"), url("/fonts/MaruBuri-Light.otf") format("opentype");
+          font-weight: 300;
+          font-display: swap;
+        }
+        .hum-shop .shop-header { padding-top: 8px; padding-bottom: 0; }
+        .hum-shop .shop-header button { font-size: 10px; }
+        .hum-hero {
+          width: 100%; min-height: 100dvh; background: #050508;
+          display: grid; place-items: center; position: relative; isolation: isolate;
+        }
+        @media (min-width: 861px) and (aspect-ratio < 16/9) {
+          .hum-hero::before {
+            content: ""; position: absolute; inset: 0; z-index: -1;
+            background: url("/shop/hoom/redesign/hum-layout.png") center / cover no-repeat;
+            filter: blur(32px) grayscale(1) brightness(.45);
+            clip-path: inset(0); pointer-events: none;
+          }
+        }
+        .hum-stage {
+          position: relative; width: min(100%, 177.777778dvh);
+          aspect-ratio: 16 / 9; container-type: inline-size;
+          font-family: "MaruBuri Light", "MaruBuri", "Noto Serif KR", serif;
+          font-weight: 300; color: #f2eef6;
+        }
+        .hum-stage button { font: inherit; cursor: pointer; }
+        .hum-stage button:disabled { opacity: .45; cursor: not-allowed; }
+        .hum-stage button:focus-visible { outline: 2px solid #f2efff; outline-offset: 3px; }
+        .hum-art { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+        .hum-mobile-habitat, .hum-wide-left, .hum-wide-middle, .hum-wide-right { display: none; }
+        .hum-story-copy { position: absolute; left: 4.25%; top: 45.15%; width: 14.15%; }
+        .hum-story-copy h1 { margin: 0; font-size: calc(var(--hum-unit, 1cqw) * 1.12); font-weight: 300; white-space: nowrap; }
+        .hum-copy-rule { display: block; width: calc(var(--hum-unit, 1cqw) * 2.2); height: 1px; margin: calc(var(--hum-unit, 1cqw) * 1.15) auto; background: rgba(239,235,250,.75); }
+        .hum-story-copy p { margin: 0 0 calc(var(--hum-unit, 1cqw) * .85); font-size: calc(var(--hum-unit, 1cqw) * .69); line-height: 1.48; color: #d6d4e8; word-break: keep-all; }
+        .hum-photo-hotspot { position: absolute; left: 3.64%; top: 66.16%; width: 15.34%; aspect-ratio: 1; border-radius: 50%; border: 0; background: transparent; padding: 0; }
+        .hum-photo-hotspot img { display: none; }
+        .hum-purchase { position: absolute; left: 78.65%; top: 54.55%; width: 15.65%; display: flex; flex-direction: column; align-items: flex-start; color: #f4eff8; text-shadow: 0 1px 5px #171523a0; }
+        .hum-purchase-heading { width: 100%; display: flex; align-items: center; gap: calc(var(--hum-unit, 1cqw) * .65); font-size: calc(var(--hum-unit, 1cqw) * .88); }
+        .hum-purchase-heading i { flex: 1; height: 1px; background: #eee9f36b; }
+        .hum-product-name { margin-top: calc(var(--hum-unit, 1cqw) * 1.65); }
+        .hum-product-name > span { font-size: calc(var(--hum-unit, 1cqw) * .72); }
+        .hum-product-name h2 { font-weight: 300; font-size: calc(var(--hum-unit, 1cqw) * 1.22); margin: calc(var(--hum-unit, 1cqw) * .42) 0 0; }
+        .hum-price { font-size: calc(var(--hum-unit, 1cqw) * .86); margin: calc(var(--hum-unit, 1cqw) * 1.02) 0 calc(var(--hum-unit, 1cqw) * 1.25); }
+        .hum-quantity { display: inline-flex; align-items: center; border: 1px solid #eee9f36b; border-radius: 999px; }
+        .hum-quantity button { border: 0; background: transparent; color: inherit; width: calc(var(--hum-unit, 1cqw) * 1.9); height: calc(var(--hum-unit, 1cqw) * 1.75); font-size: calc(var(--hum-unit, 1cqw) * .94); padding: 0; }
+        .hum-quantity output { min-width: calc(var(--hum-unit, 1cqw) * 1.8); text-align: center; font-size: calc(var(--hum-unit, 1cqw) * .83); }
+        .hum-total { display: flex; justify-content: space-between; width: 100%; font-size: calc(var(--hum-unit, 1cqw) * .76); margin: calc(var(--hum-unit, 1cqw) * 1.02) 0 calc(var(--hum-unit, 1cqw) * .8); font-variant-numeric: tabular-nums; }
+        .hum-buy { width: 100%; min-height: calc(var(--hum-unit, 1cqw) * 2.1); border: 1px solid #c4bbd7; border-radius: 999px; background: #b8afcc; color: #29263d; font-size: calc(var(--hum-unit, 1cqw) * .88) !important; transition: background .2s; }
+        .hum-buy:hover:not(:disabled) { background: #d4cce4; }
+        .hum-test-note { font-size: calc(var(--hum-unit, 1cqw) * .58); color: #eee9f4; margin: calc(var(--hum-unit, 1cqw) * .6) 0 0; align-self: center; }
+
+        /* Wide desktops: the side artwork remains at its native aspect ratio.
+           Only the central image is re-framed, never stretched. The original
+           composite remains the exact reference at 16:9. Existing image files
+           are reused; no new asset paths or checkout changes are required. */
+        @media (min-width: 861px) and (aspect-ratio > 16/9) {
+          .hum-stage {
+            --hum-reference-width: 177.77777778dvh;
+            --hum-unit: 1.77777778dvh;
+            --hum-left-width: calc(var(--hum-reference-width) * 431 / 2048);
+            --hum-right-width: calc(var(--hum-reference-width) * 533 / 2048);
+            width: 100%; height: 100dvh; aspect-ratio: auto;
+          }
+          /* Retain the full composition as a fallback under the three slices. */
+          .hum-art { object-fit: cover; opacity: 0; }
+          .hum-wide-left, .hum-wide-middle, .hum-wide-right {
+            display: block; position: absolute; top: 0; bottom: 0;
+            pointer-events: none; background-repeat: no-repeat;
+            background-image: url("/shop/hoom/redesign/hum-layout.png");
+          }
+          .hum-wide-left {
+            left: 0; width: var(--hum-left-width);
+            background-size: var(--hum-reference-width) 100%;
+            background-position: left center;
+          }
+          .hum-wide-right {
+            right: 0; width: var(--hum-right-width);
+            background-size: var(--hum-reference-width) 100%;
+            background-position: right center;
+          }
+          .hum-wide-middle {
+            left: var(--hum-left-width); right: var(--hum-right-width);
+            /* Extend the original atmospheric pixels above/below the picture. */
+            background-size: 188.9298893% 100%;
+            background-position: 44.70954357% center;
+            overflow: hidden;
+          }
+          .hum-wide-middle img {
+            position: absolute; top: 4.51388889%; left: 0;
+            width: 100%; height: 90.97222222%; display: block;
+            object-fit: cover; object-position: 50% 74%;
+            border-radius: 16dvh 0 16dvh 0;
+          }
+          .hum-story-copy { left: calc(var(--hum-unit) * 4.25); width: calc(var(--hum-unit) * 14.15); }
+          .hum-photo-hotspot { left: calc(var(--hum-unit) * 3.64); width: calc(var(--hum-unit) * 15.34); }
+          .hum-purchase { left: auto; right: calc(var(--hum-unit) * 5.70); width: calc(var(--hum-unit) * 15.65); }
+        }
+        @media (max-width: 860px) {
+          .hum-hero { min-height: 100dvh; padding: 68px 18px 36px; background: #111125; }
+          .hum-stage { width: 100%; aspect-ratio: auto; display: flex; flex-direction: column; gap: 26px; max-width: 600px; }
+          .hum-art { display: none; }
+          .hum-mobile-habitat { display: block; width: 100%; aspect-ratio: 1.035; object-fit: contain; border-radius: 16% 0 16% 0; }
+          .hum-story-copy, .hum-purchase, .hum-photo-hotspot { position: static; width: 100%; }
+          .hum-story-copy { padding: 16px 8px 0; }
+          .hum-story-copy h1 { font-size: 18px; white-space: normal; }
+          .hum-copy-rule { width: 36px; margin: 17px 0; }
+          .hum-story-copy p { font-size: 13px; line-height: 1.75; margin-bottom: 12px; }
+          .hum-photo-hotspot { width: 44%; align-self: center; overflow: hidden; }
+          .hum-photo-hotspot img { display: block; width: 100%; height: 100%; object-fit: cover; }
+          .hum-purchase { background: #ffffff12; border-radius: 0 0 72px 0; padding: 24px; }
+          .hum-purchase-heading { font-size: 15px; gap: 12px; }
+          .hum-product-name { margin-top: 24px; }
+          .hum-product-name > span { font-size: 12px; }
+          .hum-product-name h2 { font-size: 23px; margin-top: 6px; }
+          .hum-price { font-size: 16px; margin: 16px 0; }
+          .hum-quantity button { width: 44px; height: 44px; font-size: 18px; }
+          .hum-quantity output { min-width: 36px; font-size: 15px; }
+          .hum-total { font-size: 14px; margin: 22px 0 16px; }
+          .hum-buy { min-height: 44px; font-size: 15px !important; }
+          .hum-test-note { font-size: 11px; margin-top: 12px; }
         }
       `}</style>
     </main>
